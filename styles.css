@@ -200,8 +200,173 @@ body {
   gap: 10px;
 }
 
+.segmented-group.cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.segmented-group.cols-3 .segment-option span {
+  height: 48px;
+  padding: 0 6px;
+  font-size: 0.96rem;
+  word-keep: keep-all;
+}
+
 .level-select-wrapper {
   margin-top: 10px;
+}
+
+.referral-sub-wrap {
+  margin-top: 14px;
+  padding: 14px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-md);
+  animation: fadeSlideDown 0.18s ease-out;
+}
+
+.sub-field-label {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 8px;
+}
+
+.referral-detail-wrap {
+  margin-top: 10px;
+  animation: fadeSlideDown 0.18s ease-out;
+}
+
+.referral-detail-input {
+  background-color: #ffffff;
+}
+
+/* Lesson Checkbox Card & Multi-select Chips */
+.checkbox-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s ease;
+}
+
+.checkbox-card:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.checkbox-card input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.checkbox-card input:checked + .checkbox-custom {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.checkbox-card input:checked + .checkbox-custom::after {
+  content: "";
+  width: 6px;
+  height: 11px;
+  border: solid #ffffff;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+
+.checkbox-card-text {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.lesson-sub-section + .lesson-sub-section {
+  margin-top: 16px;
+}
+
+.lesson-coach-hint {
+  margin-top: 8px;
+}
+
+.multi-chip-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.multi-chip-grid.cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.day-chip-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.multi-chip {
+  cursor: pointer;
+  user-select: none;
+}
+
+.multi-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.multi-chip span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 46px;
+  padding: 8px 6px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--text-sub);
+  font-size: 0.94rem;
+  font-weight: 600;
+  word-keep: keep-all;
+  transition: all 0.15s ease;
+}
+
+.day-chip-grid .multi-chip span {
+  min-height: 44px;
+  padding: 6px 2px;
+  font-size: 0.95rem;
+}
+
+.multi-chip input:checked + span {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(29, 78, 216, 0.22);
+}
+
+.multi-chip input:focus-visible + span {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@keyframes fadeSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .segment-option {

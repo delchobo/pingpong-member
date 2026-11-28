@@ -19,9 +19,23 @@
   const birthDateInput = document.getElementById("birthDate");
   const phoneInput = document.getElementById("phone");
   const addressInput = document.getElementById("address");
+  const experienceGroup = document.getElementById("experienceGroup");
+  const levelSubWrap = document.getElementById("levelSubWrap");
   const levelTypeGroup = document.getElementById("levelTypeGroup");
+  const levelSelectWrapper = document.getElementById("levelSelectWrapper");
   const levelSelect = document.getElementById("level");
   const levelHint = document.getElementById("levelHint");
+  const newMemberReferralWrap = document.getElementById("newMemberReferralWrap");
+  const referralSelect = document.getElementById("referral");
+  const referralDetailWrap = document.getElementById("referralDetailWrap");
+  const referralDetailInput = document.getElementById("referralDetail");
+  const lessonWantInput = document.getElementById("lessonWant");
+  const lessonDetailWrap = document.getElementById("lessonDetailWrap");
+  const lessonTimeGroup = document.getElementById("lessonTimeGroup");
+  const lessonDayGroup = document.getElementById("lessonDayGroup");
+  const lessonDayHint = document.getElementById("lessonDayHint");
+  const lessonCoachHint = document.getElementById("lessonCoachHint");
+  const activeTimeGroup = document.getElementById("activeTimeGroup");
   const memoInput = document.getElementById("memo");
   const privacyAgreeInput = document.getElementById("privacyAgree");
 
@@ -58,18 +72,65 @@
       memoInput.placeholder = config.memoPlaceholder;
     }
 
+    // 탁구 경력(구력) 3열 버튼 렌더링 및 부수 영역 연동
+    const experiences = Array.isArray(config.experiences) && config.experiences.length > 0
+      ? config.experiences
+      : ["입문(처음)", "1년 미만", "1~3년", "3~5년", "5~10년", "10년 이상"];
+    const beginnerSet = new Set(
+      Array.isArray(config.beginnerExperiences) && config.beginnerExperiences.length > 0
+        ? config.beginnerExperiences
+        : ["입문(처음)"]
+    );
+
+    function isBeginnerExp(val) {
+      return beginnerSet.has(val) || /^입문/.test(String(val || "").trim());
+    }
+
+    experienceGroup.innerHTML = "";
+    experiences.forEach((expText) => {
+      const label = document.createElement("label");
+      label.className = "segment-option";
+
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "experience";
+      radio.value = expText;
+      radio.addEventListener("change", () => {
+        clearFieldError("experience");
+        clearFieldError("level");
+        if (isBeginnerExp(expText)) {
+          levelSubWrap.classList.add("hidden");
+          if (window.__clearLevelTypeSelection) {
+            window.__clearLevelTypeSelection();
+          }
+        } else {
+          levelSubWrap.classList.remove("hidden");
+        }
+      });
+
+      const span = document.createElement("span");
+      span.textContent = expText;
+
+      label.appendChild(radio);
+      label.appendChild(span);
+      experienceGroup.appendChild(label);
+    });
+
     const defaultLevelsByType = {
-      "클럽": ["입문/초급", "12부", "11부", "10부", "9부", "8부", "7부", "6부", "5부", "4부", "3부", "2부", "1부"],
+      "잘모름": [],
+      "클럽": ["12부", "11부", "10부", "9부", "8부", "7부", "6부", "5부", "4부", "3부", "2부", "1부"],
       "오픈": ["9부", "8부", "7부", "6부", "5부", "4부", "3부", "2부", "1부"]
     };
 
     const levelsByType = config.levelsByType || defaultLevelsByType;
     const levelTypes = Array.isArray(config.levelTypes) && config.levelTypes.length > 0
       ? config.levelTypes
-      : Object.keys(levelsByType);
-    const defaultType = levelTypes.includes(config.defaultLevelType)
+      : ["잘모름", "클럽", "오픈"];
+    const defaultType = config.defaultLevelType && levelTypes.includes(config.defaultLevelType)
       ? config.defaultLevelType
-      : levelTypes[0];
+      : "";
+    const initialLevelNotice =
+      config.levelNotice || "※ 오픈 부수가 있으신 경우 반드시 [오픈]을 선택하여 오픈 부수를 입력해 주세요.";
 
     // 부수 기준 라디오 버튼 렌더링
     levelTypeGroup.innerHTML = "";
@@ -82,7 +143,7 @@
       radio.type = "radio";
       radio.name = "levelType";
       radio.value = typeName;
-      if (typeName === defaultType) {
+      if (defaultType && typeName === defaultType) {
         radio.checked = true;
       }
       radio.addEventListener("change", () => {
@@ -99,9 +160,34 @@
     });
 
     function populateLevelOptions(typeName) {
-      const prevValue = levelSelect.value;
-      const options = levelsByType[typeName] || defaultLevelsByType["클럽"];
+      if (!typeName) {
+        // 선택 전: 흐릿한 회색 글씨로 오픈 부수 안내만 표시
+        levelSelectWrapper.classList.add("hidden");
+        levelSelect.innerHTML = "";
+        if (levelHint) {
+          levelHint.textContent = initialLevelNotice;
+          levelHint.classList.remove("hidden");
+        }
+        return;
+      }
 
+      const prevValue = levelSelect.value;
+      const options = Array.isArray(levelsByType[typeName])
+        ? levelsByType[typeName]
+        : (typeName === "잘모름" ? [] : defaultLevelsByType["클럽"]);
+
+      if (options.length === 0) {
+        // '잘모름' 선택 시 세부 부수 드롭박스 숨김 + 안내 문구 표시
+        levelSelectWrapper.classList.add("hidden");
+        levelSelect.innerHTML = "";
+        if (levelHint) {
+          levelHint.textContent = "부수를 잘 모르시는 경우 추가 선택 없이 넘어가시면 됩니다.";
+          levelHint.classList.remove("hidden");
+        }
+        return;
+      }
+
+      levelSelectWrapper.classList.remove("hidden");
       levelSelect.innerHTML = "";
       const placeholderOpt = document.createElement("option");
       placeholderOpt.value = "";
@@ -125,12 +211,197 @@
       if (levelHint) {
         levelHint.textContent = typeName === "오픈"
           ? "오픈 부수 기준: 1~9부 중 선택해 주세요."
-          : "클럽 부수 기준: 입문/초급 또는 1~12부 중 선택해 주세요.";
+          : "클럽 부수 기준: 1~12부 중 선택해 주세요.";
+        levelHint.classList.remove("hidden");
       }
     }
 
-    window.__resetLevelTypeUI = () => populateLevelOptions(defaultType);
+    window.__clearLevelTypeSelection = () => {
+      document.querySelectorAll('input[name="levelType"]').forEach((r) => {
+        r.checked = Boolean(defaultType && r.value === defaultType);
+      });
+      populateLevelOptions(defaultType);
+    };
+
+    window.__resetLevelTypeUI = () => {
+      levelSubWrap.classList.add("hidden");
+      window.__clearLevelTypeSelection();
+    };
     populateLevelOptions(defaultType);
+
+    // 신규 회원 선택 시 표시되는 유입경로 드롭다운 렌더링
+    const defaultReferrals = [
+      { label: "지인 소개 / 추천", detailPlaceholder: "추천해 주신 분 성함을 적어주세요 (선택)" },
+      { label: "인터넷 검색" },
+      { label: "간판 보고 방문 (인근 거주)" },
+      { label: "블로그 / 인스타그램 / 유튜브" },
+      { label: "당근마켓 / 동네 카페" },
+      { label: "전단지 / 현수막" },
+      { label: "기타", detailPlaceholder: "오시게 된 경로를 간단히 적어주세요 (선택)" }
+    ];
+
+    const rawReferrals = Array.isArray(config.referralSources) && config.referralSources.length > 0
+      ? config.referralSources
+      : defaultReferrals;
+
+    const normalizedReferrals = rawReferrals
+      .map((item) => {
+        if (typeof item === "string") {
+          const needsDetail = /지인|추천|소개|기타/.test(item);
+          return {
+            label: item,
+            detailPlaceholder: needsDetail
+              ? (/기타/.test(item)
+                  ? "오시게 된 경로를 간단히 적어주세요 (선택)"
+                  : "추천해 주신 분 성함을 적어주세요 (선택)")
+              : ""
+          };
+        }
+        return {
+          label: item.label,
+          detailPlaceholder: item.detailPlaceholder || ""
+        };
+      })
+      .filter((item) => item.label && !/^기존\s*회원$/.test(item.label.trim()));
+
+    const referralPlaceholderMap = {};
+    normalizedReferrals.forEach((refItem) => {
+      referralPlaceholderMap[refItem.label] = refItem.detailPlaceholder;
+      const opt = document.createElement("option");
+      opt.value = refItem.label;
+      opt.textContent = refItem.label;
+      referralSelect.appendChild(opt);
+    });
+
+    function resetReferralSubFields() {
+      referralSelect.selectedIndex = 0;
+      referralDetailWrap.classList.add("hidden");
+      referralDetailInput.value = "";
+      clearFieldError("referral");
+    }
+
+    document.querySelectorAll('input[name="memberType"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        clearFieldError("memberType");
+        if (radio.checked && radio.value === "신규 회원") {
+          newMemberReferralWrap.classList.remove("hidden");
+        } else if (radio.checked) {
+          newMemberReferralWrap.classList.add("hidden");
+          resetReferralSubFields();
+        }
+      });
+    });
+
+    referralSelect.addEventListener("change", () => {
+      clearFieldError("referral");
+      const detailPlaceholder = referralPlaceholderMap[referralSelect.value] || "";
+      if (detailPlaceholder) {
+        referralDetailInput.placeholder = detailPlaceholder;
+        referralDetailWrap.classList.remove("hidden");
+        referralDetailInput.focus();
+      } else {
+        referralDetailWrap.classList.add("hidden");
+        referralDetailInput.value = "";
+      }
+    });
+
+    window.__resetReferralUI = () => {
+      newMemberReferralWrap.classList.add("hidden");
+      resetReferralSubFields();
+    };
+
+    // 레슨 희망 및 주 활동시간 다중 선택 칩 렌더링
+    function renderMultiChips(container, inputName, items, onChange) {
+      container.innerHTML = "";
+      items.forEach((text) => {
+        const label = document.createElement("label");
+        label.className = "multi-chip";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.name = inputName;
+        checkbox.value = text;
+        if (onChange) {
+          checkbox.addEventListener("change", onChange);
+        }
+
+        const span = document.createElement("span");
+        span.textContent = text;
+
+        label.appendChild(checkbox);
+        label.appendChild(span);
+        container.appendChild(label);
+      });
+    }
+
+    const lessonTimes = Array.isArray(config.lessonTimes) && config.lessonTimes.length > 0
+      ? config.lessonTimes
+      : ["오전", "오후", "저녁"];
+    const lessonDays = Array.isArray(config.lessonDays) && config.lessonDays.length > 0
+      ? config.lessonDays
+      : ["월", "화", "수", "목", "금", "토", "일"];
+    const pendingDaySet = new Set(
+      Array.isArray(config.lessonPendingDays) ? config.lessonPendingDays : ["금", "토", "일"]
+    );
+    const pendingDayNotice = config.lessonPendingDayNotice !== undefined
+      ? String(config.lessonPendingDayNotice).trim()
+      : "※ 현재 정규 레슨은 월~목요일에 운영 중이며, 금·토·일 레슨은 희망 인원에 따라 추후 개설될 예정입니다.";
+    if (lessonCoachHint && config.lessonCoachNotice !== undefined) {
+      const coachNoticeText = String(config.lessonCoachNotice).trim();
+      lessonCoachHint.textContent = coachNoticeText;
+      lessonCoachHint.classList.toggle("hidden", !coachNoticeText);
+    }
+    const activeTimes = Array.isArray(config.activeTimes) && config.activeTimes.length > 0
+      ? config.activeTimes
+      : ["평일 오전", "평일 오후", "평일 저녁", "주말 오전", "주말 오후"];
+
+    function updateLessonDayNotice() {
+      if (!lessonDayHint) return;
+      const hasPendingDay = Array.from(
+        document.querySelectorAll('input[name="lessonDay"]:checked')
+      ).some((cb) => pendingDaySet.has(cb.value));
+
+      if (hasPendingDay && pendingDayNotice) {
+        lessonDayHint.textContent = pendingDayNotice;
+        lessonDayHint.classList.remove("hidden");
+      } else {
+        lessonDayHint.textContent = "";
+        lessonDayHint.classList.add("hidden");
+      }
+    }
+
+    renderMultiChips(lessonTimeGroup, "lessonTime", lessonTimes, () => clearFieldError("lesson"));
+    renderMultiChips(lessonDayGroup, "lessonDay", lessonDays, () => {
+      clearFieldError("lesson");
+      updateLessonDayNotice();
+    });
+    renderMultiChips(activeTimeGroup, "activeTime", activeTimes);
+
+    document.querySelectorAll('input[name="lessonExp"]').forEach((radio) => {
+      radio.addEventListener("change", () => clearFieldError("lesson"));
+    });
+
+    function resetLessonSubFields() {
+      document.querySelectorAll('input[name="lessonExp"], input[name="lessonTime"], input[name="lessonDay"]').forEach((el) => {
+        el.checked = false;
+      });
+      updateLessonDayNotice();
+      clearFieldError("lesson");
+    }
+
+    lessonWantInput.addEventListener("change", () => {
+      if (lessonWantInput.checked) {
+        lessonDetailWrap.classList.remove("hidden");
+      } else {
+        lessonDetailWrap.classList.add("hidden");
+        resetLessonSubFields();
+      }
+    });
+
+    window.__resetLessonUI = () => {
+      lessonDetailWrap.classList.add("hidden");
+      resetLessonSubFields();
+    };
 
     const privacy = config.privacyNotice || {};
     document.getElementById("privacyPurpose").textContent =
@@ -284,7 +555,8 @@
       birthDate: birthDateInput,
       phone: phoneInput,
       address: addressInput,
-      level: levelSelect
+      level: levelSelect,
+      referral: referralSelect
     };
     if (inputMap[fieldKey]) {
       inputMap[fieldKey].classList.add("input-invalid");
@@ -300,7 +572,8 @@
       birthDate: birthDateInput,
       phone: phoneInput,
       address: addressInput,
-      level: levelSelect
+      level: levelSelect,
+      referral: referralSelect
     };
     if (inputMap[fieldKey]) {
       inputMap[fieldKey].classList.remove("input-invalid");
@@ -333,9 +606,29 @@
     const birthDate = birthDateInput.value.trim();
     const phone = phoneInput.value.trim();
     const address = addressInput.value.trim();
+    const experienceRadio = document.querySelector('input[name="experience"]:checked');
+    const experience = experienceRadio ? experienceRadio.value : "";
+    const isBeginner = levelSubWrap.classList.contains("hidden");
     const levelTypeRadio = document.querySelector('input[name="levelType"]:checked');
-    const levelType = levelTypeRadio ? levelTypeRadio.value : "클럽";
-    const level = levelSelect.value;
+    const levelType = isBeginner ? "-" : (levelTypeRadio ? levelTypeRadio.value : "");
+    const isLevelUnknown = isBeginner || levelSelectWrapper.classList.contains("hidden");
+    const level = isLevelUnknown ? "-" : levelSelect.value;
+    const memberTypeRadio = document.querySelector('input[name="memberType"]:checked');
+    const memberType = memberTypeRadio ? memberTypeRadio.value : "";
+    const referralSelected = referralSelect.value;
+    const referralDetail = referralDetailInput.value.trim();
+    const lessonWanted = lessonWantInput.checked;
+    const lessonExpRadio = document.querySelector('input[name="lessonExp"]:checked');
+    const lessonExp = lessonExpRadio ? lessonExpRadio.value : "";
+    const selectedLessonTimes = Array.from(
+      document.querySelectorAll('input[name="lessonTime"]:checked')
+    ).map((cb) => cb.value);
+    const selectedLessonDays = Array.from(
+      document.querySelectorAll('input[name="lessonDay"]:checked')
+    ).map((cb) => cb.value);
+    const selectedActiveTimes = Array.from(
+      document.querySelectorAll('input[name="activeTime"]:checked')
+    ).map((cb) => cb.value);
     const privacyAgree = privacyAgreeInput.checked;
 
     if (!name || name.length < 2) {
@@ -363,9 +656,28 @@
       firstInvalidEl = firstInvalidEl || btnSearchAddress;
     }
 
-    if (!level) {
+    if (!experience) {
+      setFieldError("experience", "탁구 경력을 선택해 주세요.");
+      firstInvalidEl = firstInvalidEl || document.querySelector('input[name="experience"]');
+    } else if (!isBeginner && !levelType) {
+      setFieldError("level", "부수 구분(잘모름 / 클럽 / 오픈)을 선택해 주세요.");
+      firstInvalidEl = firstInvalidEl || document.querySelector('input[name="levelType"]');
+    } else if (!isLevelUnknown && !level) {
       setFieldError("level", "탁구 부수를 선택해 주세요.");
       firstInvalidEl = firstInvalidEl || levelSelect;
+    }
+
+    if (!memberType) {
+      setFieldError("memberType", "회원 구분(기존 회원 / 신규 회원)을 선택해 주세요.");
+      firstInvalidEl = firstInvalidEl || document.querySelector('input[name="memberType"]');
+    } else if (memberType === "신규 회원" && !referralSelected) {
+      setFieldError("referral", "오시게 된 경로를 선택해 주세요.");
+      firstInvalidEl = firstInvalidEl || referralSelect;
+    }
+
+    if (lessonWanted && !lessonExp) {
+      setFieldError("lesson", "레슨 받은 경험 유무(있음 / 없음)를 선택해 주세요.");
+      firstInvalidEl = firstInvalidEl || document.querySelector('input[name="lessonExp"]');
     }
 
     if (!privacyAgree) {
@@ -378,14 +690,41 @@
       return null;
     }
 
+    let referralValue = "-";
+    if (memberType === "신규 회원") {
+      referralValue = referralDetail
+        ? `${referralSelected} (${referralDetail})`
+        : referralSelected;
+    }
+
+    let lessonValue = "-";
+    if (lessonWanted) {
+      const lessonParts = [`경험 ${lessonExp}`];
+      if (selectedLessonTimes.length > 0) {
+        lessonParts.push(selectedLessonTimes.join(", "));
+      }
+      if (selectedLessonDays.length > 0) {
+        lessonParts.push(`${selectedLessonDays.join("·")}요일`);
+      }
+      lessonValue = `희망 (${lessonParts.join(" / ")})`;
+    }
+    const activeTimeValue = selectedActiveTimes.length > 0
+      ? selectedActiveTimes.join(", ")
+      : "-";
+
     return {
       name,
       gender: genderRadio.value,
       birthDate,
       phone,
       address,
+      experience,
       levelType,
       level,
+      memberType,
+      referral: referralValue,
+      lesson: lessonValue,
+      activeTime: activeTimeValue,
       memo: memoInput.value.trim(),
       privacyAgree: "동의"
     };
@@ -401,13 +740,30 @@
   function renderSuccess(payload) {
     submittedName.textContent = payload.name;
 
+    const levelDisplay = payload.level && payload.level !== "-"
+      ? `${payload.levelType} · ${payload.level}`
+      : payload.levelType;
+
     const rows = [
       ["이름", `${payload.name} (${payload.gender})`],
       ["생년월일", payload.birthDate],
       ["전화번호", payload.phone],
       ["거주지", payload.address],
-      ["탁구 부수", `${payload.levelType} · ${payload.level}`]
+      ["탁구 경력", payload.experience]
     ];
+    if (payload.levelType && payload.levelType !== "-") {
+      rows.push(["탁구 부수", levelDisplay]);
+    }
+    rows.push(["회원 구분", payload.memberType]);
+    if (payload.memberType === "신규 회원" && payload.referral && payload.referral !== "-") {
+      rows.push(["오시게 된 경로", payload.referral]);
+    }
+    if (payload.lesson && payload.lesson !== "-") {
+      rows.push(["레슨 희망", payload.lesson]);
+    }
+    if (payload.activeTime && payload.activeTime !== "-") {
+      rows.push(["주 활동시간", payload.activeTime]);
+    }
     if (payload.memo) {
       rows.push(["비고", payload.memo]);
     }
@@ -485,6 +841,12 @@
     memberForm.reset();
     if (window.__resetLevelTypeUI) {
       window.__resetLevelTypeUI();
+    }
+    if (window.__resetReferralUI) {
+      window.__resetReferralUI();
+    }
+    if (window.__resetLessonUI) {
+      window.__resetLessonUI();
     }
     submitAlert.classList.add("hidden");
     successCard.classList.add("hidden");
