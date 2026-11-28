@@ -66,13 +66,17 @@
           <p class="field-error" id="birthDateError"></p>
         </div>
 
-        <!-- 4. 전화번호 -->
+        <!-- 4. 전화번호 (010 고정) -->
         <div class="field-group">
           <label for="phone" class="field-label">
             전화번호 <span class="required" aria-label="필수">*</span>
           </label>
-          <input type="text" id="phone" name="phone" class="text-input" inputmode="numeric" maxlength="13"
-            placeholder="010-1234-5678" autocomplete="off" enterkeyhint="next" required />
+          <div class="phone-prefix-wrap">
+            <span class="phone-prefix" aria-hidden="true">010 -</span>
+            <input type="text" id="phone" name="phone" class="text-input phone-suffix-input" inputmode="numeric"
+              maxlength="9" placeholder="1234-5678" autocomplete="off" enterkeyhint="next" required />
+          </div>
+          <p class="field-hint">숫자 8자리(예: 12345678)만 입력하면 하이픈(-)이 자동 입력됩니다.</p>
           <p class="field-error" id="phoneError"></p>
         </div>
 
@@ -183,7 +187,7 @@
           <label class="checkbox-card" for="lessonWant">
             <input type="checkbox" id="lessonWant" name="lessonWant" />
             <span class="checkbox-custom" aria-hidden="true"></span>
-            <span class="checkbox-card-text">탁구 레슨을 희망합니다</span>
+            <span class="checkbox-card-text">탁구 레슨을 희망합니다.</span>
           </label>
 
           <div id="lessonDetailWrap" class="referral-sub-wrap hidden">

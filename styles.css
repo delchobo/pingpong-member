@@ -166,6 +166,32 @@ body {
   background-color: #fffafa;
 }
 
+.phone-prefix-wrap {
+  display: flex;
+  align-items: stretch;
+}
+
+.phone-prefix {
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  background: #f1f5f9;
+  border: 1.5px solid var(--border);
+  border-right: none;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.phone-suffix-input {
+  flex: 1;
+  min-width: 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
 .textarea-input {
   resize: vertical;
   min-height: 92px;
@@ -245,7 +271,7 @@ body {
   gap: 10px;
 }
 
-#levelSubWrap .address-select-grid > div {
+#levelSubWrap .address-select-grid>div {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
@@ -303,7 +329,7 @@ body {
 
 .checkbox-card-text {
   font-size: 1.02rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--text-main);
 }
 

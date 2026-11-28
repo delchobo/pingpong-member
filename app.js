@@ -364,25 +364,19 @@
     clearFieldError("birthDate");
   });
 
-  // 3. 전화번호 자동 하이픈 포맷
-  function formatPhoneNumber(value) {
-    const digits = value.replace(/\D/g, "").slice(0, 11);
-    if (digits.startsWith("02")) {
-      if (digits.length <= 2) return digits;
-      if (digits.length <= 5) return `${digits.slice(0, 2)}-${digits.slice(2)}`;
-      if (digits.length <= 9) return `${digits.slice(0, 2)}-${digits.slice(2, 5)}-${digits.slice(5)}`;
-      return `${digits.slice(0, 2)}-${digits.slice(2, 6)}-${digits.slice(6, 10)}`;
+  // 3. 전화번호 뒷자리(010 제외 8자리) 자동 하이픈 포맷
+  function formatPhoneSuffix(value) {
+    let digits = value.replace(/\D/g, "");
+    if (digits.length > 8 && digits.startsWith("010")) {
+      digits = digits.slice(3);
     }
-    if (digits.length <= 3) return digits;
-    if (digits.length <= 7) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
-    if (digits.length <= 10) {
-      return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
-    }
-    return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7, 11)}`;
+    digits = digits.slice(0, 8);
+    if (digits.length <= 4) return digits;
+    return `${digits.slice(0, 4)}-${digits.slice(4, 8)}`;
   }
 
   phoneInput.addEventListener("input", (e) => {
-    e.target.value = formatPhoneNumber(e.target.value);
+    e.target.value = formatPhoneSuffix(e.target.value);
     clearFieldError("phone");
   });
 
@@ -722,7 +716,8 @@
     const name = nameInput.value.trim();
     const genderRadio = document.querySelector('input[name="gender"]:checked');
     const birthDate = birthDateInput.value.trim();
-    const phone = phoneInput.value.trim();
+    const rawPhone = phoneInput.value.trim();
+    const phone = rawPhone ? `010-${rawPhone}` : "";
     const sido = sidoSelect.value;
     const sigungu = sigunguSelect.value;
     const dong = dongSelect.value;
@@ -766,7 +761,7 @@
     }
 
     if (!validatePhone(phone)) {
-      setFieldError("phone", "올바른 전화번호(예: 010-1234-5678)를 입력해 주세요.");
+      setFieldError("phone", "전화번호 뒷자리 숫자 8자리(예: 12345678)를 정확히 입력해 주세요.");
       firstInvalidEl = firstInvalidEl || phoneInput;
     }
 
