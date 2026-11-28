@@ -15,8 +15,8 @@ window.CLUB_CONFIG = {
   scriptUrl: "https://script.google.com/macros/s/AKfycbyH-3KeFtlgMLjFuCq-nU6dv_o0K4f-PdjnOeXK3vFfWfmCQSxL0ho6PAA9BUnaMIZB/exec",
 
   // 4. 탁구 경력(구력) 선택지 및 부수 선택을 생략할 입문 항목
-  experiences: ["입문(처음)", "1년 미만", "1~3년", "3~5년", "5~10년", "10년 이상"],
-  beginnerExperiences: ["입문(처음)"],
+  experiences: ["입문", "1년 미만", "1~3년", "3~5년", "5~10년", "10년 이상"],
+  beginnerExperiences: ["입문"],
 
   // 5. 탁구 부수 기준 및 기준별 선택 목록 (자유롭게 수정 가능)
   //    defaultLevelType을 ""로 비워두면 처음에 아무것도 선택되지 않은 상태로 표시됩니다.
