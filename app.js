@@ -75,11 +75,11 @@
     // 탁구 경력(구력) 3열 버튼 렌더링 및 부수 영역 연동
     const experiences = Array.isArray(config.experiences) && config.experiences.length > 0
       ? config.experiences
-      : ["입문(처음)", "1년 미만", "1~3년", "3~5년", "5~10년", "10년 이상"];
+      : ["입문", "1년 미만", "1~3년", "3~5년", "5~10년", "10년 이상"];
     const beginnerSet = new Set(
       Array.isArray(config.beginnerExperiences) && config.beginnerExperiences.length > 0
         ? config.beginnerExperiences
-        : ["입문(처음)"]
+        : ["입문"]
     );
 
     function isBeginnerExp(val) {
@@ -252,8 +252,8 @@
             label: item,
             detailPlaceholder: needsDetail
               ? (/기타/.test(item)
-                  ? "오시게 된 경로를 간단히 적어주세요 (선택)"
-                  : "추천해 주신 분 성함을 적어주세요 (선택)")
+                ? "오시게 된 경로를 간단히 적어주세요 (선택)"
+                : "추천해 주신 분 성함을 적어주세요 (선택)")
               : ""
           };
         }
@@ -283,7 +283,7 @@
     document.querySelectorAll('input[name="memberType"]').forEach((radio) => {
       radio.addEventListener("change", () => {
         clearFieldError("memberType");
-        if (radio.checked && radio.value === "신규 회원") {
+        if (radio.checked && radio.value === "신규") {
           newMemberReferralWrap.classList.remove("hidden");
         } else if (radio.checked) {
           newMemberReferralWrap.classList.add("hidden");
@@ -668,9 +668,9 @@
     }
 
     if (!memberType) {
-      setFieldError("memberType", "회원 구분(기존 회원 / 신규 회원)을 선택해 주세요.");
+      setFieldError("memberType", "회원 구분(기존 / 신규)을 선택해 주세요.");
       firstInvalidEl = firstInvalidEl || document.querySelector('input[name="memberType"]');
-    } else if (memberType === "신규 회원" && !referralSelected) {
+    } else if (memberType === "신규" && !referralSelected) {
       setFieldError("referral", "오시게 된 경로를 선택해 주세요.");
       firstInvalidEl = firstInvalidEl || referralSelect;
     }
@@ -691,7 +691,7 @@
     }
 
     let referralValue = "-";
-    if (memberType === "신규 회원") {
+    if (memberType === "신규") {
       referralValue = referralDetail
         ? `${referralSelected} (${referralDetail})`
         : referralSelected;
@@ -768,7 +768,7 @@
       rows.push(["탁구 부수", levelDisplay]);
     }
     rows.push(["회원 구분", payload.memberType]);
-    if (payload.memberType === "신규 회원" && payload.referral && payload.referral !== "-") {
+    if (payload.memberType === "신규" && payload.referral && payload.referral !== "-") {
       rows.push(["오시게 된 경로", payload.referral]);
     }
     if (payload.lesson && payload.lesson !== "-") {
