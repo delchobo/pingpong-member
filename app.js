@@ -704,7 +704,7 @@
         lessonParts.push(selectedLessonTimes.join(", "));
       }
       if (selectedLessonDays.length > 0) {
-        lessonParts.push(`${selectedLessonDays.join("·")}요일`);
+        lessonParts.push(selectedLessonDays.join("·"));
       }
       lessonValue = `희망 (${lessonParts.join(" / ")})`;
     }
