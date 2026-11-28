@@ -224,7 +224,11 @@
       return;
     }
 
-    if (!window.daum || !window.daum.Postcode) {
+    const PostcodeConstructor =
+      (window.kakao && window.kakao.Postcode) ||
+      (window.daum && window.daum.Postcode);
+
+    if (!PostcodeConstructor) {
       alert("주소 검색 서비스를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
       return;
     }
@@ -233,7 +237,7 @@
     document.body.style.overflow = "hidden";
     postcodeContainer.innerHTML = "";
 
-    new window.daum.Postcode({
+    new PostcodeConstructor({
       oncomplete: function (data) {
         const shortAddr = extractAdminDongAddress(data);
         addressInput.value = shortAddr;
