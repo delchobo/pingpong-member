@@ -25,17 +25,8 @@
       </header>
 
       <form id="memberForm" novalidate>
-        <!-- 1. 이름 -->
-        <div class="field-group">
-          <label for="name" class="field-label">
-            이름 <span class="required" aria-label="필수">*</span>
-          </label>
-          <input type="text" id="name" name="name" class="text-input" placeholder="홍길동" autocomplete="name"
-            enterkeyhint="done" required />
-          <p class="field-error" id="nameError"></p>
-        </div>
 
-        <!-- 2. 성별 -->
+        <!-- 1. 성별 -->
         <div class="field-group">
           <span class="field-label" id="genderLabel">
             성별 <span class="required" aria-label="필수">*</span>
@@ -52,6 +43,17 @@
           </div>
           <p class="field-error" id="genderError"></p>
         </div>
+
+        <!-- 2. 이름 -->
+        <div class="field-group">
+          <label for="name" class="field-label">
+            이름 <span class="required" aria-label="필수">*</span>
+          </label>
+          <input type="text" id="name" name="name" class="text-input" placeholder="홍길동" autocomplete="name"
+            enterkeyhint="done" required />
+          <p class="field-error" id="nameError"></p>
+        </div>
+
 
         <!-- 3. 생년월일 -->
         <div class="field-group">
