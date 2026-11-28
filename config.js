@@ -33,11 +33,11 @@ window.CLUB_CONFIG = {
   //    detailPlaceholder가 있는 항목을 선택하면 바로 아래에 상세 입력칸이 자동으로 열립니다.
   referralSources: [
     { label: "지인 소개 / 추천", detailPlaceholder: "추천해 주신 분 성함을 적어주세요 (선택)" },
-    { label: "인터넷 검색" },
-    { label: "간판 보고 방문 (인근 거주)" },
-    { label: "블로그 / 인스타그램 / 유튜브" },
-    { label: "당근마켓 / 동네 카페" },
+    { label: "인터넷 검색 / 지도" },
+    { label: "온라인 커뮤니티" },
+    { label: "인스타그램 / 유튜브" },
     { label: "전단지 / 현수막" },
+    { label: "지나가다가 발견" },
     { label: "기타", detailPlaceholder: "오시게 된 경로를 간단히 적어주세요 (선택)" }
   ],
 
