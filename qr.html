@@ -330,6 +330,16 @@
           colorLight: "#ffffff",
           correctLevel: QRCode.CorrectLevel.H
         });
+
+        // html2canvas 캡처 시 숨겨진 canvas 대신 보이는 canvas로 유지
+        const qrCanvas = qrContainer.querySelector("canvas");
+        const qrImg = qrContainer.querySelector("img");
+        if (qrCanvas) {
+          qrCanvas.style.display = "block";
+        }
+        if (qrImg) {
+          qrImg.remove();
+        }
       }
 
       targetUrlInput.addEventListener("input", renderPoster);
@@ -355,7 +365,21 @@
             const posterCanvas = await window.html2canvas(posterCard, {
               scale: 2,
               backgroundColor: "#ffffff",
-              useCORS: true
+              useCORS: true,
+              onclone: function (clonedDoc) {
+                const origCanvas = qrContainer.querySelector("canvas");
+                const clonedQr = clonedDoc.getElementById("qrcode");
+                if (origCanvas && clonedQr) {
+                  const clonedCanvas = clonedQr.querySelector("canvas");
+                  if (clonedCanvas) {
+                    clonedCanvas.style.display = "block";
+                    const ctx = clonedCanvas.getContext("2d");
+                    if (ctx) {
+                      ctx.drawImage(origCanvas, 0, 0);
+                    }
+                  }
+                }
+              }
             });
             const link = document.createElement("a");
             link.href = posterCanvas.toDataURL("image/png");
