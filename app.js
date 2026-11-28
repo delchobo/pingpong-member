@@ -460,14 +460,23 @@
     radio.addEventListener("change", () => clearFieldError("gender"));
   });
 
-  // 모바일 키보드에서 완료(Enter) 입력 시 다음 입력칸으로 건너뛰지 않고 키보드 닫기
-  [nameInput, birthDateInput, phoneInput].forEach((inputEl) => {
+  // 모바일 키보드 Enter/완료 처리:
+  // - 이름, 전화번호: 키패드 닫기
+  // - 생년월일: 다음(전화번호)으로 이동
+  [nameInput, phoneInput].forEach((inputEl) => {
     inputEl.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
         inputEl.blur();
       }
     });
+  });
+
+  birthDateInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      phoneInput.focus();
+    }
   });
 
   // 4. 카카오 우편번호 검색 (시·도 + 시·군·구 + 동·읍·면까지만 추출, 상세주소 입력 차단)
