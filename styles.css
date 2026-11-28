@@ -106,7 +106,7 @@ body {
 .club-subtitle {
   font-size: 0.98rem;
   color: var(--text-sub);
-  word-keep: keep-all;
+  word-break: keep-all;
 }
 
 /* Form Fields */
@@ -209,7 +209,7 @@ body {
   height: 48px;
   padding: 0 6px;
   font-size: 0.96rem;
-  word-keep: keep-all;
+  word-break: keep-all;
 }
 
 .level-select-wrapper {
@@ -335,7 +335,7 @@ body {
   color: var(--text-sub);
   font-size: 0.94rem;
   font-weight: 600;
-  word-keep: keep-all;
+  word-break: keep-all;
   transition: all 0.15s ease;
 }
 
@@ -443,7 +443,7 @@ body {
   margin-top: 6px;
   font-size: 0.86rem;
   color: var(--text-muted);
-  word-keep: keep-all;
+  word-break: keep-all;
 }
 
 .field-error {
@@ -636,7 +636,7 @@ body {
   color: var(--text-sub);
   font-size: 1rem;
   margin-bottom: 24px;
-  word-keep: keep-all;
+  word-break: keep-all;
 }
 
 .summary-box {
