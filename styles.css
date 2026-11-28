@@ -233,6 +233,25 @@ body {
   margin-bottom: 8px;
 }
 
+.mini-field-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-sub);
+  margin-bottom: 6px;
+}
+
+#levelSubWrap .address-select-grid {
+  gap: 10px;
+}
+
+#levelSubWrap .address-select-grid > div {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px;
+}
+
 .referral-detail-wrap {
   margin-top: 10px;
   animation: fadeSlideDown 0.18s ease-out;

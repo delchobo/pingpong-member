@@ -24,7 +24,7 @@
         <p id="clubSubtitle" class="club-subtitle">회원 명부 등록을 위해 아래 정보를 입력해 주세요.</p>
       </header>
 
-      <form id="memberForm" novalidate>
+      <form id="memberForm" autocomplete="off" novalidate>
 
         <!-- 1. 성별 -->
         <div class="field-group">
@@ -49,8 +49,8 @@
           <label for="name" class="field-label">
             이름 <span class="required" aria-label="필수">*</span>
           </label>
-          <input type="text" id="name" name="name" class="text-input" placeholder="홍길동" autocomplete="name"
-            enterkeyhint="next" required />
+          <input type="text" id="name" name="name" class="text-input" placeholder="홍길동" autocomplete="off"
+            autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" required />
           <p class="field-error" id="nameError"></p>
         </div>
 
@@ -61,7 +61,7 @@
             생년월일 <span class="required" aria-label="필수">*</span>
           </label>
           <input type="tel" id="birthDate" name="birthDate" class="text-input" inputmode="numeric" maxlength="10"
-            placeholder="예: 1992-03-09 (숫자 8자리 입력)" autocomplete="bday" enterkeyhint="next" required />
+            placeholder="예: 1992-03-09 (숫자 8자리 입력)" autocomplete="off" enterkeyhint="next" required />
           <p class="field-hint">숫자 8자리(예: 19920309)만 입력하면 하이픈(-)이 자동 입력됩니다.</p>
           <p class="field-error" id="birthDateError"></p>
         </div>
@@ -72,7 +72,7 @@
             전화번호 <span class="required" aria-label="필수">*</span>
           </label>
           <input type="text" id="phone" name="phone" class="text-input" inputmode="numeric" maxlength="13"
-            placeholder="010-1234-5678" autocomplete="tel" enterkeyhint="next" required />
+            placeholder="010-1234-5678" autocomplete="off" enterkeyhint="next" required />
           <p class="field-error" id="phoneError"></p>
         </div>
 
@@ -113,29 +113,28 @@
 
           <!-- 경력이 있는 항목 선택 시에만 열리는 탁구 부수 영역 -->
           <div id="levelSubWrap" class="referral-sub-wrap hidden">
-            <label for="level" class="sub-field-label">
-              탁구 부수 <span class="required" aria-label="필수">*</span>
-            </label>
-            <div class="segmented-group" id="levelTypeGroup" role="radiogroup" aria-label="부수 기준 선택">
-              <label class="segment-option">
-                <input type="radio" name="levelType" value="잘모름" />
-                <span>잘모름</span>
-              </label>
-              <label class="segment-option">
-                <input type="radio" name="levelType" value="클럽" />
-                <span>클럽</span>
-              </label>
-              <label class="segment-option">
-                <input type="radio" name="levelType" value="오픈" />
-                <span>오픈</span>
-              </label>
+            <span class="sub-field-label">
+              탁구 부수 <span class="optional">(선택)</span>
+            </span>
+            <div class="address-select-grid" role="group" aria-label="클럽 및 오픈 부수 선택">
+              <div>
+                <label for="clubLevel" class="mini-field-label">클럽 부수</label>
+                <div class="select-wrapper">
+                  <select id="clubLevel" name="clubLevel" class="select-input">
+                    <option value="" disabled>클럽 부수 선택</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label for="openLevel" class="mini-field-label">오픈 부수</label>
+                <div class="select-wrapper">
+                  <select id="openLevel" name="openLevel" class="select-input">
+                    <option value="" disabled>오픈 부수 선택</option>
+                  </select>
+                </div>
+              </div>
             </div>
-            <div class="select-wrapper level-select-wrapper hidden" id="levelSelectWrapper">
-              <select id="level" name="level" class="select-input">
-                <option value="" disabled selected>부수를 선택해 주세요</option>
-              </select>
-            </div>
-            <p class="field-hint" id="levelHint">※ 오픈 부수가 있으신 경우 반드시 [오픈]을 선택하여 오픈 부수를 입력해 주세요.</p>
+            <p class="field-hint">※ 원활한 경기 매칭을 위해 알고 계신 부수는 최대한 기재해 주시기 바랍니다.</p>
             <p class="field-error" id="levelError"></p>
           </div>
         </div>
@@ -169,6 +168,7 @@
             </div>
             <div id="referralDetailWrap" class="referral-detail-wrap hidden">
               <input type="text" id="referralDetail" name="referralDetail" class="text-input referral-detail-input"
+                autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
                 placeholder="추천해 주신 분 성함 또는 상세 내용 (선택)" />
             </div>
             <p class="field-error" id="referralError"></p>

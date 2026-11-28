@@ -23,10 +23,8 @@
   const dongSelect = document.getElementById("dongSelect");
   const experienceGroup = document.getElementById("experienceGroup");
   const levelSubWrap = document.getElementById("levelSubWrap");
-  const levelTypeGroup = document.getElementById("levelTypeGroup");
-  const levelSelectWrapper = document.getElementById("levelSelectWrapper");
-  const levelSelect = document.getElementById("level");
-  const levelHint = document.getElementById("levelHint");
+  const openLevelSelect = document.getElementById("openLevel");
+  const clubLevelSelect = document.getElementById("clubLevel");
   const newMemberReferralWrap = document.getElementById("newMemberReferralWrap");
   const referralSelect = document.getElementById("referral");
   const referralDetailWrap = document.getElementById("referralDetailWrap");
@@ -115,119 +113,54 @@
       experienceGroup.appendChild(label);
     });
 
-    const defaultLevelsByType = {
-      "잘모름": [],
-      "클럽": ["12부", "11부", "10부", "9부", "8부", "7부", "6부", "5부", "4부", "3부", "2부", "1부"],
-      "오픈": ["9부", "8부", "7부", "6부", "5부", "4부", "3부", "2부", "1부"]
-    };
+    const openLevels = Array.isArray(config.openLevels) && config.openLevels.length > 0
+      ? config.openLevels
+      : ["없음", "9부", "8부", "7부", "6부", "5부", "4부", "3부", "2부", "1부"];
+    const clubLevels = Array.isArray(config.clubLevels) && config.clubLevels.length > 0
+      ? config.clubLevels
+      : ["잘모름", "12부", "11부", "10부", "9부", "8부", "7부", "6부", "5부", "4부", "3부", "2부", "1부"];
 
-    const levelsByType = config.levelsByType || defaultLevelsByType;
-    const levelTypes = Array.isArray(config.levelTypes) && config.levelTypes.length > 0
-      ? config.levelTypes
-      : ["잘모름", "클럽", "오픈"];
-    const defaultType = config.defaultLevelType && levelTypes.includes(config.defaultLevelType)
-      ? config.defaultLevelType
-      : "";
-    const initialLevelNotice =
-      config.levelNotice || "※ 오픈 부수가 있으신 경우 반드시 [오픈]을 선택하여 오픈 부수를 입력해 주세요.";
-
-    // 부수 기준 라디오 버튼 렌더링
-    levelTypeGroup.innerHTML = "";
-    levelTypeGroup.style.gridTemplateColumns = `repeat(${levelTypes.length}, 1fr)`;
-    levelTypes.forEach((typeName) => {
-      const label = document.createElement("label");
-      label.className = "segment-option";
-
-      const radio = document.createElement("input");
-      radio.type = "radio";
-      radio.name = "levelType";
-      radio.value = typeName;
-      if (defaultType && typeName === defaultType) {
-        radio.checked = true;
-      }
-      radio.addEventListener("change", () => {
-        populateLevelOptions(typeName);
-        clearFieldError("level");
-      });
-
-      const span = document.createElement("span");
-      span.textContent = typeName;
-
-      label.appendChild(radio);
-      label.appendChild(span);
-      levelTypeGroup.appendChild(label);
-    });
-
-    function populateLevelOptions(typeName) {
-      if (!typeName) {
-        // 선택 전: 흐릿한 회색 글씨로 오픈 부수 안내만 표시
-        levelSelectWrapper.classList.add("hidden");
-        levelSelect.innerHTML = "";
-        if (levelHint) {
-          levelHint.textContent = initialLevelNotice;
-          levelHint.classList.remove("hidden");
-        }
-        return;
-      }
-
-      const prevValue = levelSelect.value;
-      const options = Array.isArray(levelsByType[typeName])
-        ? levelsByType[typeName]
-        : (typeName === "잘모름" ? [] : defaultLevelsByType["클럽"]);
-
-      if (options.length === 0) {
-        // '잘모름' 선택 시 세부 부수 드롭박스 숨김 + 안내 문구 표시
-        levelSelectWrapper.classList.add("hidden");
-        levelSelect.innerHTML = "";
-        if (levelHint) {
-          levelHint.textContent = "부수를 잘 모르시는 경우 추가 선택 없이 넘어가시면 됩니다.";
-          levelHint.classList.remove("hidden");
-        }
-        return;
-      }
-
-      levelSelectWrapper.classList.remove("hidden");
-      levelSelect.innerHTML = "";
+    function populateLevelDropdown(selectEl, placeholderText, items, defaultVal) {
+      selectEl.innerHTML = "";
       const placeholderOpt = document.createElement("option");
       placeholderOpt.value = "";
       placeholderOpt.disabled = true;
-      placeholderOpt.textContent = `${typeName} 부수를 선택해 주세요`;
-      levelSelect.appendChild(placeholderOpt);
+      placeholderOpt.textContent = placeholderText;
+      selectEl.appendChild(placeholderOpt);
 
-      options.forEach((lvl) => {
+      items.forEach((lvl) => {
         const opt = document.createElement("option");
         opt.value = lvl;
         opt.textContent = lvl;
-        levelSelect.appendChild(opt);
+        selectEl.appendChild(opt);
       });
 
-      if (prevValue && options.includes(prevValue)) {
-        levelSelect.value = prevValue;
+      if (defaultVal && items.includes(defaultVal)) {
+        selectEl.value = defaultVal;
       } else {
         placeholderOpt.selected = true;
       }
-      if (levelSelect.__syncPickerUI) levelSelect.__syncPickerUI();
-
-      if (levelHint) {
-        levelHint.textContent = typeName === "오픈"
-          ? "오픈 부수 기준: 1~9부 중 선택해 주세요."
-          : "클럽 부수 기준: 1~12부 중 선택해 주세요.";
-        levelHint.classList.remove("hidden");
-      }
+      if (selectEl.__syncPickerUI) selectEl.__syncPickerUI();
     }
 
+    const defaultOpenVal = openLevels.includes("없음") ? "없음" : (openLevels[0] || "");
+    const defaultClubVal = clubLevels.includes("잘모름") ? "잘모름" : (clubLevels[0] || "");
+
+    populateLevelDropdown(openLevelSelect, "오픈 부수 선택", openLevels, defaultOpenVal);
+    populateLevelDropdown(clubLevelSelect, "클럽 부수 선택", clubLevels, defaultClubVal);
+
     window.__clearLevelTypeSelection = () => {
-      document.querySelectorAll('input[name="levelType"]').forEach((r) => {
-        r.checked = Boolean(defaultType && r.value === defaultType);
-      });
-      populateLevelOptions(defaultType);
+      openLevelSelect.value = defaultOpenVal;
+      clubLevelSelect.value = defaultClubVal;
+      if (openLevelSelect.__syncPickerUI) openLevelSelect.__syncPickerUI();
+      if (clubLevelSelect.__syncPickerUI) clubLevelSelect.__syncPickerUI();
+      clearFieldError("level");
     };
 
     window.__resetLevelTypeUI = () => {
       levelSubWrap.classList.add("hidden");
       window.__clearLevelTypeSelection();
     };
-    populateLevelOptions(defaultType);
 
     // 신규 회원 선택 시 표시되는 유입경로 드롭다운 렌더링
     const defaultReferrals = [
@@ -457,7 +390,8 @@
   sidoSelect.addEventListener("change", () => clearFieldError("address"));
   sigunguSelect.addEventListener("change", () => clearFieldError("address"));
   dongSelect.addEventListener("change", () => clearFieldError("address"));
-  levelSelect.addEventListener("change", () => clearFieldError("level"));
+  openLevelSelect.addEventListener("change", () => clearFieldError("level"));
+  clubLevelSelect.addEventListener("change", () => clearFieldError("level"));
   privacyAgreeInput.addEventListener("change", () => clearFieldError("privacy"));
   document.querySelectorAll('input[name="gender"]').forEach((radio) => {
     radio.addEventListener("change", () => clearFieldError("gender"));
@@ -599,7 +533,8 @@
   enhanceSelectWithPicker(sidoSelect, "시/도 선택");
   enhanceSelectWithPicker(sigunguSelect, "시/군/구 선택");
   enhanceSelectWithPicker(dongSelect, "읍/면/동 선택");
-  enhanceSelectWithPicker(levelSelect, "탁구 부수 선택");
+  enhanceSelectWithPicker(openLevelSelect, "오픈 부수 선택");
+  enhanceSelectWithPicker(clubLevelSelect, "클럽 부수 선택");
   enhanceSelectWithPicker(referralSelect, "오시게 된 경로 선택");
 
   // 4. 전국 시·도 / 시·군·구 / 읍·면·동 3단 콤보박스 연동
@@ -708,7 +643,6 @@
       name: nameInput,
       birthDate: birthDateInput,
       phone: phoneInput,
-      level: levelSelect,
       referral: referralSelect
     };
     if (inputMap[fieldKey]) {
@@ -718,6 +652,12 @@
     if (fieldKey === "address") {
       [sidoSelect, sigunguSelect, dongSelect].forEach((sel) => {
         if (!sel.value && !sel.disabled) sel.classList.add("input-invalid");
+        if (sel.__syncPickerUI) sel.__syncPickerUI();
+      });
+    }
+    if (fieldKey === "level") {
+      [openLevelSelect, clubLevelSelect].forEach((sel) => {
+        if (!sel.value) sel.classList.add("input-invalid");
         if (sel.__syncPickerUI) sel.__syncPickerUI();
       });
     }
@@ -731,7 +671,6 @@
       name: nameInput,
       birthDate: birthDateInput,
       phone: phoneInput,
-      level: levelSelect,
       referral: referralSelect
     };
     if (inputMap[fieldKey]) {
@@ -740,6 +679,12 @@
     }
     if (fieldKey === "address") {
       [sidoSelect, sigunguSelect, dongSelect].forEach((sel) => {
+        sel.classList.remove("input-invalid");
+        if (sel.__syncPickerUI) sel.__syncPickerUI();
+      });
+    }
+    if (fieldKey === "level") {
+      [openLevelSelect, clubLevelSelect].forEach((sel) => {
         sel.classList.remove("input-invalid");
         if (sel.__syncPickerUI) sel.__syncPickerUI();
       });
@@ -778,10 +723,8 @@
     const experienceRadio = document.querySelector('input[name="experience"]:checked');
     const experience = experienceRadio ? experienceRadio.value : "";
     const isBeginner = levelSubWrap.classList.contains("hidden");
-    const levelTypeRadio = document.querySelector('input[name="levelType"]:checked');
-    const levelType = isBeginner ? "-" : (levelTypeRadio ? levelTypeRadio.value : "");
-    const isLevelUnknown = isBeginner || levelSelectWrapper.classList.contains("hidden");
-    const level = isLevelUnknown ? "-" : levelSelect.value;
+    const openLevel = isBeginner ? "-" : openLevelSelect.value;
+    const clubLevel = isBeginner ? "-" : clubLevelSelect.value;
     const memberTypeRadio = document.querySelector('input[name="memberType"]:checked');
     const memberType = memberTypeRadio ? memberTypeRadio.value : "";
     const referralSelected = referralSelect.value;
@@ -828,12 +771,9 @@
     if (!experience) {
       setFieldError("experience", "탁구 경력을 선택해 주세요.");
       firstInvalidEl = firstInvalidEl || document.querySelector('input[name="experience"]');
-    } else if (!isBeginner && !levelType) {
-      setFieldError("level", "부수 구분(잘모름 / 클럽 / 오픈)을 선택해 주세요.");
-      firstInvalidEl = firstInvalidEl || document.querySelector('input[name="levelType"]');
-    } else if (!isLevelUnknown && !level) {
-      setFieldError("level", "탁구 부수를 선택해 주세요.");
-      firstInvalidEl = firstInvalidEl || levelSelect;
+    } else if (!isBeginner && (!openLevel || !clubLevel)) {
+      setFieldError("level", "오픈 부수와 클럽 부수를 모두 선택해 주세요.");
+      firstInvalidEl = firstInvalidEl || (!openLevel ? openLevelSelect : clubLevelSelect);
     }
 
     if (!memberType) {
@@ -897,8 +837,8 @@
       phone,
       address,
       experience,
-      levelType,
-      level,
+      openLevel,
+      clubLevel,
       memberType,
       referral: referralValue,
       lesson: lessonValue,
@@ -922,10 +862,6 @@
   function renderSuccess(payload) {
     submittedName.textContent = payload.name;
 
-    const levelDisplay = payload.level && payload.level !== "-"
-      ? `${payload.levelType} · ${payload.level}`
-      : payload.levelType;
-
     const rows = [
       ["이름", `${payload.name} (${payload.gender})`],
       ["생년월일", payload.birthDate],
@@ -933,8 +869,11 @@
       ["거주지", payload.address],
       ["탁구 경력", payload.experience]
     ];
-    if (payload.levelType && payload.levelType !== "-") {
-      rows.push(["탁구 부수", levelDisplay]);
+    if (payload.openLevel && payload.openLevel !== "-") {
+      rows.push(["오픈 부수", payload.openLevel]);
+    }
+    if (payload.clubLevel && payload.clubLevel !== "-") {
+      rows.push(["클럽 부수", payload.clubLevel]);
     }
     rows.push(["회원 구분", payload.memberType]);
     if (payload.memberType === "신규" && payload.referral && payload.referral !== "-") {
