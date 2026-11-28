@@ -529,6 +529,21 @@
         selectEl.value = opt.value;
         if (selectEl.__syncPickerUI) selectEl.__syncPickerUI();
         selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+
+        if (selectEl === sidoSelect) {
+          if (!sigunguSelect.disabled && !sigunguSelect.value) {
+            openPickerForSelect(sigunguSelect, "시/군/구 선택");
+            return;
+          }
+          if (!dongSelect.disabled) {
+            openPickerForSelect(dongSelect, "읍/면/동 선택");
+            return;
+          }
+        } else if (selectEl === sigunguSelect && !dongSelect.disabled) {
+          openPickerForSelect(dongSelect, "읍/면/동 선택");
+          return;
+        }
+
         closePickerModal();
       });
 
