@@ -712,6 +712,15 @@
       ? selectedActiveTimes.join(", ")
       : "-";
 
+    const lessonWantedValue = lessonWanted ? "희망" : "-";
+    const lessonExpValue = lessonWanted ? lessonExp : "-";
+    const lessonTimesValue = lessonWanted && selectedLessonTimes.length > 0
+      ? selectedLessonTimes.join(", ")
+      : "-";
+    const lessonDaysValue = lessonWanted && selectedLessonDays.length > 0
+      ? selectedLessonDays.join("·")
+      : "-";
+
     return {
       name,
       gender: genderRadio.value,
@@ -724,6 +733,10 @@
       memberType,
       referral: referralValue,
       lesson: lessonValue,
+      lessonWanted: lessonWantedValue,
+      lessonExp: lessonExpValue,
+      lessonTimes: lessonTimesValue,
+      lessonDays: lessonDaysValue,
       activeTime: activeTimeValue,
       memo: memoInput.value.trim(),
       privacyAgree: "동의"
