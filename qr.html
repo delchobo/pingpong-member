@@ -264,12 +264,12 @@
 
       <div class="btn-row">
         <button type="button" id="btnPrint" class="btn btn-primary">🖨️ A4 안내문 인쇄하기</button>
-        <button type="button" id="btnDownloadQr" class="btn btn-secondary">💾 QR 이미지 저장 (PNG)</button>
+        <button type="button" id="btnDownloadQr" class="btn btn-secondary">💾 안내문 이미지 저장 (PNG)</button>
       </div>
     </section>
 
     <!-- 인쇄될 포스터 영역 -->
-    <article class="poster">
+    <article class="poster" id="posterCard">
       <div class="poster-badge" id="posterBadge">🏓 나유탁구클럽</div>
       <h2 class="poster-title" id="posterTitle">회원 명부 간편 등록</h2>
       <p class="poster-sub" id="posterSub">스마트폰 기본 카메라로 아래 QR 코드를 비춰주세요!</p>
@@ -291,6 +291,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="./config.js"></script>
   <script>
     (function () {
@@ -339,7 +340,36 @@
         window.print();
       });
 
-      document.getElementById("btnDownloadQr").addEventListener("click", () => {
+      const btnDownloadQr = document.getElementById("btnDownloadQr");
+      const posterCard = document.getElementById("posterCard");
+
+      btnDownloadQr.addEventListener("click", async () => {
+        const clubFilePrefix = posterClubInput.value.trim() || "탁구장";
+
+        if (typeof window.html2canvas === "function" && posterCard) {
+          const originalText = btnDownloadQr.textContent;
+          btnDownloadQr.disabled = true;
+          btnDownloadQr.textContent = "이미지 생성 중...";
+
+          try {
+            const posterCanvas = await window.html2canvas(posterCard, {
+              scale: 2,
+              backgroundColor: "#ffffff",
+              useCORS: true
+            });
+            const link = document.createElement("a");
+            link.href = posterCanvas.toDataURL("image/png");
+            link.download = `${clubFilePrefix}_회원등록_QR안내문.png`;
+            link.click();
+            return;
+          } catch (err) {
+            alert("전체 안내문 이미지 생성 중 오류가 발생했습니다. 인쇄하기(PDF 저장)를 이용해 주세요.");
+          } finally {
+            btnDownloadQr.disabled = false;
+            btnDownloadQr.textContent = originalText;
+          }
+        }
+
         const canvas = qrContainer.querySelector("canvas");
         const img = qrContainer.querySelector("img");
         const dataUrl = canvas ? canvas.toDataURL("image/png") : (img ? img.src : "");
@@ -349,7 +379,7 @@
         }
         const link = document.createElement("a");
         link.href = dataUrl;
-        link.download = `${posterClubInput.value.trim() || "탁구장"}_회원등록_QR.png`;
+        link.download = `${clubFilePrefix}_회원등록_QR.png`;
         link.click();
       });
 
