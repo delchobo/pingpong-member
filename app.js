@@ -18,7 +18,9 @@
   const nameInput = document.getElementById("name");
   const birthDateInput = document.getElementById("birthDate");
   const phoneInput = document.getElementById("phone");
-  const addressInput = document.getElementById("address");
+  const sidoSelect = document.getElementById("sidoSelect");
+  const sigunguSelect = document.getElementById("sigunguSelect");
+  const dongSelect = document.getElementById("dongSelect");
   const experienceGroup = document.getElementById("experienceGroup");
   const levelSubWrap = document.getElementById("levelSubWrap");
   const levelTypeGroup = document.getElementById("levelTypeGroup");
@@ -38,11 +40,6 @@
   const activeTimeGroup = document.getElementById("activeTimeGroup");
   const memoInput = document.getElementById("memo");
   const privacyAgreeInput = document.getElementById("privacyAgree");
-
-  const btnSearchAddress = document.getElementById("btnSearchAddress");
-  const postcodeModal = document.getElementById("postcodeModal");
-  const postcodeContainer = document.getElementById("postcodeContainer");
-  const btnCloseModal = document.getElementById("btnCloseModal");
 
   const btnTogglePrivacy = document.getElementById("btnTogglePrivacy");
   const privacyDetail = document.getElementById("privacyDetail");
@@ -64,9 +61,6 @@
 
     if (config.subtitle) {
       clubSubtitle.textContent = config.subtitle;
-    }
-    if (config.addressPlaceholder) {
-      addressInput.placeholder = config.addressPlaceholder;
     }
     if (config.memoPlaceholder) {
       memoInput.placeholder = config.memoPlaceholder;
@@ -453,7 +447,9 @@
 
   // 입력 시 에러 표시 해제
   nameInput.addEventListener("input", () => clearFieldError("name"));
-  addressInput.addEventListener("input", () => clearFieldError("address"));
+  sidoSelect.addEventListener("change", () => clearFieldError("address"));
+  sigunguSelect.addEventListener("change", () => clearFieldError("address"));
+  dongSelect.addEventListener("change", () => clearFieldError("address"));
   levelSelect.addEventListener("change", () => clearFieldError("level"));
   privacyAgreeInput.addEventListener("change", () => clearFieldError("privacy"));
   document.querySelectorAll('input[name="gender"]').forEach((radio) => {
@@ -461,8 +457,7 @@
   });
 
   // 모바일 키보드 Enter/완료 처리:
-  // - 이름 -> 생년월일, 생년월일 -> 전화번호 이동
-  // - 전화번호 -> 키패드 닫고 주소 검색창 열기
+  // - 이름 -> 생년월일, 생년월일 -> 전화번호, 전화번호 -> 시/도 콤보박스 이동
   nameInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -480,88 +475,80 @@
   phoneInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      phoneInput.blur();
-      openPostcodeModal();
+      sidoSelect.focus();
     }
   });
 
-  // 4. 카카오 우편번호 검색 (시·도 + 시·군·구 + 동·읍·면까지만 추출, 상세주소 입력 차단)
-  function extractAdminDongAddress(data) {
-    const sido = (data.sido || "").trim();
-    const sigungu = (data.sigungu || "").trim();
-    const bname1 = (data.bname1 || "").trim(); // 읍·면 지역인 경우 'OO읍' / 'OO면'
-    const bname = (data.bname || "").trim();   // 동 지역인 경우 'OO동'(또는 가), 읍·면 지역인 경우 'OO리'
-    const hname = (data.hname || "").trim();   // 행정동 이름
+  // 4. 전국 시·도 / 시·군·구 / 읍·면·동 3단 콤보박스 연동
+  const regionsData = window.KOREA_REGIONS || {};
 
-    // 읍·면(bname1)이 있으면 읍·면까지만 사용 ('리' 제외), 없으면 법정동(또는 행정동) 사용
-    let town = "";
-    if (bname1) {
-      town = bname1;
-    } else if (hname && /동$/.test(hname) && !/동$/.test(bname)) {
-      town = hname;
+  function resetSelect(selectEl, placeholderText, shouldDisable) {
+    selectEl.innerHTML = "";
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.disabled = true;
+    opt.selected = true;
+    opt.textContent = placeholderText;
+    selectEl.appendChild(opt);
+    selectEl.disabled = Boolean(shouldDisable);
+  }
+
+  function populateSido() {
+    resetSelect(sidoSelect, "시/도 선택", false);
+    Object.keys(regionsData).forEach((sido) => {
+      const opt = document.createElement("option");
+      opt.value = sido;
+      opt.textContent = sido;
+      sidoSelect.appendChild(opt);
+    });
+    resetSelect(sigunguSelect, "시/군/구 선택", true);
+    resetSelect(dongSelect, "읍/면/동 선택", true);
+  }
+
+  function populateDong(sido, sigungu) {
+    const dongList = (regionsData[sido] && regionsData[sido][sigungu]) || [];
+    resetSelect(dongSelect, "읍/면/동 선택", dongList.length === 0);
+    dongList.forEach((dong) => {
+      const opt = document.createElement("option");
+      opt.value = dong;
+      opt.textContent = dong;
+      dongSelect.appendChild(opt);
+    });
+  }
+
+  function populateSigungu(sido) {
+    const sggMap = regionsData[sido] || {};
+    const sggList = Object.keys(sggMap);
+    resetSelect(sigunguSelect, "시/군/구 선택", sggList.length === 0);
+    sggList.forEach((sgg) => {
+      const opt = document.createElement("option");
+      opt.value = sgg;
+      opt.textContent = sgg;
+      sigunguSelect.appendChild(opt);
+    });
+
+    if (sggList.length === 1) {
+      // 세종특별자치시처럼 하위 시/군/구가 1개인 경우 자동 선택 후 바로 읍/면/동 표시
+      sigunguSelect.value = sggList[0];
+      populateDong(sido, sggList[0]);
     } else {
-      town = bname || hname;
+      resetSelect(dongSelect, "읍/면/동 선택", true);
     }
-
-    const parts = [sido, sigungu, town].filter(Boolean);
-    const uniqueParts = parts.filter((item, idx) => parts.indexOf(item) === idx);
-    return uniqueParts.join(" ");
   }
 
-  function openPostcodeModal() {
-    if (window.location.protocol === "file:") {
-      alert(
-        "로컬 파일(file://)로 열었을 때는 카카오 주소 검색 보안 정책상 검색창이 제한됩니다.\n테스트를 위해 임시 직접 입력을 허용합니다. (웹 배포 시에는 검색창으로 동·읍·면만 선택됩니다.)"
-      );
-      addressInput.readOnly = false;
-      addressInput.classList.remove("address-readonly");
-      addressInput.placeholder = "예: 서울 서초구 방배동";
-      addressInput.focus();
-      return;
-    }
-
-    const PostcodeConstructor =
-      (window.kakao && window.kakao.Postcode) ||
-      (window.daum && window.daum.Postcode);
-
-    if (!PostcodeConstructor) {
-      alert("주소 검색 서비스를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
-      return;
-    }
-
-    postcodeModal.classList.remove("hidden");
-    document.body.style.overflow = "hidden";
-    postcodeContainer.innerHTML = "";
-
-    new PostcodeConstructor({
-      oncomplete: function (data) {
-        const shortAddr = extractAdminDongAddress(data);
-        addressInput.value = shortAddr;
-        clearFieldError("address");
-        closePostcodeModal();
-      },
-      width: "100%",
-      height: "100%"
-    }).embed(postcodeContainer);
-  }
-
-  function closePostcodeModal() {
-    postcodeModal.classList.add("hidden");
-    document.body.style.overflow = "";
-  }
-
-  btnSearchAddress.addEventListener("click", openPostcodeModal);
-  addressInput.addEventListener("click", () => {
-    if (addressInput.readOnly) {
-      openPostcodeModal();
-    }
+  sidoSelect.addEventListener("change", () => {
+    populateSigungu(sidoSelect.value);
   });
-  btnCloseModal.addEventListener("click", closePostcodeModal);
-  postcodeModal.addEventListener("click", (e) => {
-    if (e.target === postcodeModal) {
-      closePostcodeModal();
-    }
+
+  sigunguSelect.addEventListener("change", () => {
+    populateDong(sidoSelect.value, sigunguSelect.value);
   });
+
+  window.__resetAddressUI = () => {
+    populateSido();
+  };
+
+  populateSido();
 
   // 5. 개인정보 안내 토글
   btnTogglePrivacy.addEventListener("click", () => {
@@ -579,12 +566,16 @@
       name: nameInput,
       birthDate: birthDateInput,
       phone: phoneInput,
-      address: addressInput,
       level: levelSelect,
       referral: referralSelect
     };
     if (inputMap[fieldKey]) {
       inputMap[fieldKey].classList.add("input-invalid");
+    }
+    if (fieldKey === "address") {
+      [sidoSelect, sigunguSelect, dongSelect].forEach((sel) => {
+        if (!sel.value && !sel.disabled) sel.classList.add("input-invalid");
+      });
     }
   }
 
@@ -596,12 +587,14 @@
       name: nameInput,
       birthDate: birthDateInput,
       phone: phoneInput,
-      address: addressInput,
       level: levelSelect,
       referral: referralSelect
     };
     if (inputMap[fieldKey]) {
       inputMap[fieldKey].classList.remove("input-invalid");
+    }
+    if (fieldKey === "address") {
+      [sidoSelect, sigunguSelect, dongSelect].forEach((sel) => sel.classList.remove("input-invalid"));
     }
   }
 
@@ -630,7 +623,10 @@
     const genderRadio = document.querySelector('input[name="gender"]:checked');
     const birthDate = birthDateInput.value.trim();
     const phone = phoneInput.value.trim();
-    const address = addressInput.value.trim();
+    const sido = sidoSelect.value;
+    const sigungu = sigunguSelect.value;
+    const dong = dongSelect.value;
+    const address = [sido, sigungu === sido ? "" : sigungu, dong].filter(Boolean).join(" ");
     const experienceRadio = document.querySelector('input[name="experience"]:checked');
     const experience = experienceRadio ? experienceRadio.value : "";
     const isBeginner = levelSubWrap.classList.contains("hidden");
@@ -676,9 +672,9 @@
       firstInvalidEl = firstInvalidEl || phoneInput;
     }
 
-    if (!address || address.length < 2) {
-      setFieldError("address", "[주소 검색]을 눌러 거주하시는 동·읍·면을 선택해 주세요.");
-      firstInvalidEl = firstInvalidEl || btnSearchAddress;
+    if (!sido || !sigungu || !dong) {
+      setFieldError("address", "거주지 주소(시·도 / 시·군·구 / 읍·면·동)를 모두 선택해 주세요.");
+      firstInvalidEl = firstInvalidEl || (!sido ? sidoSelect : (!sigungu ? sigunguSelect : dongSelect));
     }
 
     if (!experience) {
@@ -877,6 +873,9 @@
   // 추가 등록하기 버튼
   btnResetForm.addEventListener("click", () => {
     memberForm.reset();
+    if (window.__resetAddressUI) {
+      window.__resetAddressUI();
+    }
     if (window.__resetLevelTypeUI) {
       window.__resetLevelTypeUI();
     }

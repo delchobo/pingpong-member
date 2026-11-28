@@ -72,23 +72,33 @@
             전화번호 <span class="required" aria-label="필수">*</span>
           </label>
           <input type="text" id="phone" name="phone" class="text-input" inputmode="numeric" maxlength="13"
-            placeholder="010-1234-5678" autocomplete="tel" enterkeyhint="go" required />
+            placeholder="010-1234-5678" autocomplete="tel" enterkeyhint="next" required />
           <p class="field-error" id="phoneError"></p>
         </div>
 
-        <!-- 5. 주소 (시·군·구·동·읍·면까지만) -->
+        <!-- 5. 주소 (시·도 / 시·군·구 / 읍·면·동 3단 콤보박스) -->
         <div class="field-group">
-          <label for="address" class="field-label">
+          <span class="field-label" id="addressLabel">
             거주지 주소 <span class="required" aria-label="필수">*</span>
-          </label>
-          <div class="address-row">
-            <input type="text" id="address" name="address" class="text-input address-readonly"
-              placeholder="터치하여 동·읍·면 주소 검색" readonly required />
-            <button type="button" id="btnSearchAddress" class="btn-secondary">
-              주소 검색
-            </button>
+          </span>
+          <div class="address-select-grid" role="group" aria-labelledby="addressLabel">
+            <div class="select-wrapper">
+              <select id="sidoSelect" name="sido" class="select-input" aria-label="시/도 선택" required>
+                <option value="" disabled selected>시/도 선택</option>
+              </select>
+            </div>
+            <div class="select-wrapper">
+              <select id="sigunguSelect" name="sigungu" class="select-input" aria-label="시/군/구 선택" disabled required>
+                <option value="" disabled selected>시/군/구 선택</option>
+              </select>
+            </div>
+            <div class="select-wrapper address-dong-wrap">
+              <select id="dongSelect" name="dong" class="select-input" aria-label="읍/면/동 선택" disabled required>
+                <option value="" disabled selected>읍/면/동 선택</option>
+              </select>
+            </div>
           </div>
-          <p class="field-hint">검색에서 주소를 선택하면 상세번지 없이 <strong>시·군·구·동(읍·면)</strong>까지만 자동 입력됩니다.</p>
+          <p class="field-hint">상세주소 없이 <strong>시·도 / 시·군·구 / 읍·면·동</strong>까지만 선택해 주세요.</p>
           <p class="field-error" id="addressError"></p>
         </div>
 
@@ -282,21 +292,7 @@
     </footer>
   </div>
 
-  <!-- 카카오 우편번호 검색 모달 (모바일 QR 브라우저 팝업 차단 방지용 레이어 방식) -->
-  <div id="postcodeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
-    aria-labelledby="postcodeModalTitle">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <h2 id="postcodeModalTitle" class="modal-title">주소 검색 (동·읍·면 선택)</h2>
-        <button type="button" id="btnCloseModal" class="modal-close" aria-label="닫기">✕</button>
-      </div>
-      <p class="modal-guide">동·읍·면 이름이나 도로명을 검색해 선택하면 <strong>시·군·구·동(읍·면)</strong>까지만 입력됩니다.</p>
-      <div id="postcodeContainer" class="postcode-container"></div>
-    </div>
-  </div>
-
-  <!-- 카카오 우편번호 서비스 스크립트 (신규 kakaocdn 도메인 적용) -->
-  <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+  <script src="./korea-regions.js"></script>
   <script src="./config.js"></script>
   <script src="./app.js"></script>
 </body>
