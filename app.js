@@ -310,11 +310,14 @@
   function validateBirthDate(dateStr) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
     const [y, m, d] = dateStr.split("-").map(Number);
-    const currentYear = new Date().getFullYear();
-    if (y < 1920 || y > currentYear) return false;
+    const today = new Date();
+    const currentYear = today.getFullYear();
+    if (y < 1900 || y > currentYear) return false;
     if (m < 1 || m > 12) return false;
     const maxDay = new Date(y, m, 0).getDate();
-    return d >= 1 && d <= maxDay;
+    if (d < 1 || d > maxDay) return false;
+    const entered = new Date(y, m - 1, d);
+    return entered <= today;
   }
 
   function validatePhone(phoneStr) {
