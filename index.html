@@ -30,7 +30,8 @@
           <label for="name" class="field-label">
             이름 <span class="required" aria-label="필수">*</span>
           </label>
-          <input type="text" id="name" name="name" class="text-input" placeholder="홍길동" autocomplete="name" required />
+          <input type="text" id="name" name="name" class="text-input" placeholder="홍길동" autocomplete="name"
+            enterkeyhint="done" required />
           <p class="field-error" id="nameError"></p>
         </div>
 
@@ -58,7 +59,7 @@
             생년월일 <span class="required" aria-label="필수">*</span>
           </label>
           <input type="tel" id="birthDate" name="birthDate" class="text-input" inputmode="numeric" maxlength="10"
-            placeholder="예: 1992-03-09 (숫자 8자리 입력)" autocomplete="bday" required />
+            placeholder="예: 1992-03-09 (숫자 8자리 입력)" autocomplete="bday" enterkeyhint="done" required />
           <p class="field-hint">숫자 8자리(예: 19920309)만 입력하면 하이픈(-)이 자동 입력됩니다.</p>
           <p class="field-error" id="birthDateError"></p>
         </div>
@@ -69,7 +70,7 @@
             전화번호 <span class="required" aria-label="필수">*</span>
           </label>
           <input type="tel" id="phone" name="phone" class="text-input" inputmode="tel" maxlength="13"
-            placeholder="010-1234-5678" autocomplete="tel" required />
+            placeholder="010-1234-5678" autocomplete="tel" enterkeyhint="done" required />
           <p class="field-error" id="phoneError"></p>
         </div>
 

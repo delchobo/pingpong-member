@@ -460,6 +460,16 @@
     radio.addEventListener("change", () => clearFieldError("gender"));
   });
 
+  // 모바일 키보드에서 완료(Enter) 입력 시 다음 입력칸으로 건너뛰지 않고 키보드 닫기
+  [nameInput, birthDateInput, phoneInput].forEach((inputEl) => {
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        inputEl.blur();
+      }
+    });
+  });
+
   // 4. 카카오 우편번호 검색 (시·도 + 시·군·구 + 동·읍·면까지만 추출, 상세주소 입력 차단)
   function extractAdminDongAddress(data) {
     const sido = (data.sido || "").trim();
@@ -642,7 +652,7 @@
     }
 
     if (!validateBirthDate(birthDate)) {
-      setFieldError("birthDate", "생년월일 숫자 8자리(예: 1975-05-12)를 정확히 입력해 주세요.");
+      setFieldError("birthDate", "생년월일 숫자 8자리(예: 1992-03-09)를 정확히 입력해 주세요.");
       firstInvalidEl = firstInvalidEl || birthDateInput;
     }
 
