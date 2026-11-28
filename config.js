@@ -5,7 +5,7 @@
  */
 window.CLUB_CONFIG = {
   // 1. 탁구장 이름 (상단 제목 및 QR 포스터에 표시됩니다)
-  clubName: "OO탁구장",
+  clubName: "나유탁구클럽",
 
   // 2. 상단 환영 안내 문구
   subtitle: "회원 명부 등록을 위해 아래 정보를 입력해 주세요.",
