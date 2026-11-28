@@ -444,6 +444,13 @@
     }
   });
 
+  referralDetailInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      referralDetailInput.blur();
+    }
+  });
+
   birthDateInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
