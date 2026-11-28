@@ -462,7 +462,7 @@
 
   // 모바일 키보드 Enter/완료 처리:
   // - 이름 -> 생년월일, 생년월일 -> 전화번호 이동
-  // - 전화번호: 키패드 닫기
+  // - 전화번호 -> 키패드 닫고 주소 검색창 열기
   nameInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -481,6 +481,7 @@
     if (e.key === "Enter") {
       e.preventDefault();
       phoneInput.blur();
+      openPostcodeModal();
     }
   });
 
