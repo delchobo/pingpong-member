@@ -700,10 +700,139 @@ body {
   grid-column: 1 / -1;
 }
 
-.select-input:disabled {
+.select-input:disabled,
+.select-trigger:disabled {
   background-color: #f3f4f6;
   color: #9ca3af;
   cursor: not-allowed;
+}
+
+.select-native-hidden {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.select-trigger {
+  display: block;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.select-trigger.is-placeholder {
+  color: #9ca3af;
+}
+
+/* Custom Centered Picker Modal */
+.picker-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+@media (min-width: 520px) {
+  .picker-backdrop {
+    align-items: center;
+    padding: 20px;
+  }
+}
+
+.picker-sheet {
+  width: 100%;
+  max-width: 480px;
+  background: #ffffff;
+  border-radius: 20px 20px 0 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 70dvh;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+}
+
+@media (min-width: 520px) {
+  .picker-sheet {
+    border-radius: 20px;
+    max-height: 520px;
+  }
+}
+
+.picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f1f5f9;
+  flex-shrink: 0;
+}
+
+.picker-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.picker-close {
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: #f1f5f9;
+  border-radius: 50%;
+  font-size: 0.95rem;
+  cursor: pointer;
+  color: var(--text-sub);
+}
+
+.picker-list {
+  overflow-y: auto;
+  padding: 8px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.picker-option {
+  width: 100%;
+  padding: 14px 16px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background-color 0.12s ease;
+}
+
+.picker-option:hover {
+  background: #f8fafc;
+}
+
+.picker-option.is-selected {
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.picker-option.is-selected::after {
+  content: "✓";
+  font-size: 1.05rem;
+  font-weight: 900;
 }
 
 .page-footer {

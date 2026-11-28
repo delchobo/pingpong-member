@@ -44,6 +44,11 @@
   const btnTogglePrivacy = document.getElementById("btnTogglePrivacy");
   const privacyDetail = document.getElementById("privacyDetail");
 
+  const pickerModal = document.getElementById("pickerModal");
+  const pickerTitle = document.getElementById("pickerTitle");
+  const pickerList = document.getElementById("pickerList");
+  const btnClosePicker = document.getElementById("btnClosePicker");
+
   const submitAlert = document.getElementById("submitAlert");
   const btnSubmit = document.getElementById("btnSubmit");
   const btnSubmitText = document.getElementById("btnSubmitText");
@@ -201,6 +206,7 @@
       } else {
         placeholderOpt.selected = true;
       }
+      if (levelSelect.__syncPickerUI) levelSelect.__syncPickerUI();
 
       if (levelHint) {
         levelHint.textContent = typeName === "오픈"
@@ -269,6 +275,7 @@
 
     function resetReferralSubFields() {
       referralSelect.selectedIndex = 0;
+      if (referralSelect.__syncPickerUI) referralSelect.__syncPickerUI();
       referralDetailWrap.classList.add("hidden");
       referralDetailInput.value = "";
       clearFieldError("referral");
@@ -475,9 +482,110 @@
   phoneInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      sidoSelect.focus();
+      if (!dongSelect.disabled) {
+        dongSelect.focus();
+      } else {
+        sidoSelect.focus();
+      }
     }
   });
+
+  // 커스텀 선택 팝업 (열릴 때 현재 선택된 항목을 목록 정중앙에 스크롤)
+  function closePickerModal() {
+    pickerModal.classList.add("hidden");
+    document.body.style.overflow = "";
+  }
+
+  btnClosePicker.addEventListener("click", closePickerModal);
+  pickerModal.addEventListener("click", (e) => {
+    if (e.target === pickerModal) {
+      closePickerModal();
+    }
+  });
+
+  function openPickerForSelect(selectEl, titleText) {
+    if (selectEl.disabled) return;
+    pickerTitle.textContent = titleText;
+    pickerList.innerHTML = "";
+
+    let selectedOptionBtn = null;
+    const currentVal = selectEl.value;
+
+    Array.from(selectEl.options).forEach((opt) => {
+      if (opt.disabled) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "picker-option";
+      btn.setAttribute("role", "option");
+      btn.textContent = opt.textContent;
+
+      if (opt.value === currentVal && currentVal !== "") {
+        btn.classList.add("is-selected");
+        btn.setAttribute("aria-selected", "true");
+        selectedOptionBtn = btn;
+      }
+
+      btn.addEventListener("click", () => {
+        selectEl.value = opt.value;
+        if (selectEl.__syncPickerUI) selectEl.__syncPickerUI();
+        selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+        closePickerModal();
+      });
+
+      pickerList.appendChild(btn);
+    });
+
+    pickerModal.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+
+    requestAnimationFrame(() => {
+      if (selectedOptionBtn) {
+        selectedOptionBtn.scrollIntoView({ block: "center" });
+      } else {
+        pickerList.scrollTop = 0;
+      }
+    });
+  }
+
+  function enhanceSelectWithPicker(selectEl, titleText) {
+    if (!selectEl || selectEl.__pickerEnhanced) return;
+    selectEl.__pickerEnhanced = true;
+
+    const triggerBtn = document.createElement("button");
+    triggerBtn.type = "button";
+    triggerBtn.className = "select-input select-trigger";
+    triggerBtn.setAttribute("aria-haspopup", "listbox");
+
+    selectEl.classList.add("select-native-hidden");
+    selectEl.tabIndex = -1;
+    selectEl.setAttribute("aria-hidden", "true");
+    selectEl.parentNode.insertBefore(triggerBtn, selectEl.nextSibling);
+
+    function syncTriggerUI() {
+      const selectedOpt = selectEl.options[selectEl.selectedIndex];
+      const hasValue = Boolean(selectEl.value);
+      triggerBtn.textContent = selectedOpt ? selectedOpt.textContent : titleText;
+      triggerBtn.disabled = selectEl.disabled;
+      triggerBtn.classList.toggle("is-placeholder", !hasValue);
+      triggerBtn.classList.toggle("input-invalid", selectEl.classList.contains("input-invalid"));
+    }
+
+    selectEl.__syncPickerUI = syncTriggerUI;
+    selectEl.__triggerBtn = triggerBtn;
+    selectEl.focus = () => triggerBtn.focus();
+
+    triggerBtn.addEventListener("click", () => {
+      openPickerForSelect(selectEl, titleText);
+    });
+    selectEl.addEventListener("change", syncTriggerUI);
+    syncTriggerUI();
+  }
+
+  enhanceSelectWithPicker(sidoSelect, "시/도 선택");
+  enhanceSelectWithPicker(sigunguSelect, "시/군/구 선택");
+  enhanceSelectWithPicker(dongSelect, "읍/면/동 선택");
+  enhanceSelectWithPicker(levelSelect, "탁구 부수 선택");
+  enhanceSelectWithPicker(referralSelect, "오시게 된 경로 선택");
 
   // 4. 전국 시·도 / 시·군·구 / 읍·면·동 3단 콤보박스 연동
   const regionsData = window.KOREA_REGIONS || {};
@@ -491,6 +599,7 @@
     opt.textContent = placeholderText;
     selectEl.appendChild(opt);
     selectEl.disabled = Boolean(shouldDisable);
+    if (selectEl.__syncPickerUI) selectEl.__syncPickerUI();
   }
 
   function populateSido() {
@@ -501,8 +610,24 @@
       opt.textContent = sido;
       sidoSelect.appendChild(opt);
     });
-    resetSelect(sigunguSelect, "시/군/구 선택", true);
-    resetSelect(dongSelect, "읍/면/동 선택", true);
+
+    const defaultSido = config.defaultSido !== undefined ? config.defaultSido : "경기도";
+    const defaultSigungu = config.defaultSigungu !== undefined ? config.defaultSigungu : "용인시기흥구";
+
+    if (defaultSido && regionsData[defaultSido]) {
+      sidoSelect.value = defaultSido;
+      populateSigungu(defaultSido);
+      if (defaultSigungu && regionsData[defaultSido][defaultSigungu]) {
+        sigunguSelect.value = defaultSigungu;
+        populateDong(defaultSido, defaultSigungu);
+      }
+    } else {
+      resetSelect(sigunguSelect, "시/군/구 선택", true);
+      resetSelect(dongSelect, "읍/면/동 선택", true);
+    }
+    if (sidoSelect.__syncPickerUI) sidoSelect.__syncPickerUI();
+    if (sigunguSelect.__syncPickerUI) sigunguSelect.__syncPickerUI();
+    if (dongSelect.__syncPickerUI) dongSelect.__syncPickerUI();
   }
 
   function populateDong(sido, sigungu) {
@@ -514,6 +639,7 @@
       opt.textContent = dong;
       dongSelect.appendChild(opt);
     });
+    if (dongSelect.__syncPickerUI) dongSelect.__syncPickerUI();
   }
 
   function populateSigungu(sido) {
@@ -534,6 +660,7 @@
     } else {
       resetSelect(dongSelect, "읍/면/동 선택", true);
     }
+    if (sigunguSelect.__syncPickerUI) sigunguSelect.__syncPickerUI();
   }
 
   sidoSelect.addEventListener("change", () => {
@@ -571,10 +698,12 @@
     };
     if (inputMap[fieldKey]) {
       inputMap[fieldKey].classList.add("input-invalid");
+      if (inputMap[fieldKey].__syncPickerUI) inputMap[fieldKey].__syncPickerUI();
     }
     if (fieldKey === "address") {
       [sidoSelect, sigunguSelect, dongSelect].forEach((sel) => {
         if (!sel.value && !sel.disabled) sel.classList.add("input-invalid");
+        if (sel.__syncPickerUI) sel.__syncPickerUI();
       });
     }
   }
@@ -592,9 +721,13 @@
     };
     if (inputMap[fieldKey]) {
       inputMap[fieldKey].classList.remove("input-invalid");
+      if (inputMap[fieldKey].__syncPickerUI) inputMap[fieldKey].__syncPickerUI();
     }
     if (fieldKey === "address") {
-      [sidoSelect, sigunguSelect, dongSelect].forEach((sel) => sel.classList.remove("input-invalid"));
+      [sidoSelect, sigunguSelect, dongSelect].forEach((sel) => {
+        sel.classList.remove("input-invalid");
+        if (sel.__syncPickerUI) sel.__syncPickerUI();
+      });
     }
   }
 
