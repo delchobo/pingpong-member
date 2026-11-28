@@ -713,7 +713,7 @@
       : "-";
 
     const lessonWantedValue = lessonWanted ? "희망" : "-";
-    const lessonExpValue = lessonWanted ? lessonExp : "-";
+    const lessonExpValue = lessonWanted ? (lessonExp === "있음" ? "O" : "X") : "-";
     const lessonTimesValue = lessonWanted && selectedLessonTimes.length > 0
       ? selectedLessonTimes.join(", ")
       : "-";
