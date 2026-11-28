@@ -196,7 +196,6 @@
       border-radius: 16px;
       padding: 20px 24px;
       text-align: left;
-      margin-bottom: 24px;
     }
 
     .steps-box ol {
@@ -208,9 +207,32 @@
     }
 
     .poster-url {
+      margin-top: 20px;
       font-size: 0.85rem;
       color: #94a3b8;
       word-break: break-all;
+    }
+
+    .poster-url.hidden {
+      display: none;
+    }
+
+    .control-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .control-check input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
     }
 
     @media print {
@@ -260,6 +282,12 @@
           <label class="control-label" for="posterSubInput">안내 문구</label>
           <input type="text" id="posterSubInput" class="control-input" value="스마트폰 기본 카메라로 아래 QR 코드를 비춰주세요!" />
         </div>
+        <div class="control-full">
+          <label class="control-check" for="showUrlCheckbox">
+            <input type="checkbox" id="showUrlCheckbox" />
+            <span>포스터 하단에 URL 주소 표시</span>
+          </label>
+        </div>
       </div>
 
       <div class="btn-row">
@@ -286,7 +314,7 @@
         </ol>
       </div>
 
-      <p class="poster-url" id="posterUrlText"></p>
+      <p class="poster-url hidden" id="posterUrlText"></p>
     </article>
   </div>
 
@@ -301,6 +329,7 @@
       const targetUrlInput = document.getElementById("targetUrl");
       const posterClubInput = document.getElementById("posterClubInput");
       const posterSubInput = document.getElementById("posterSubInput");
+      const showUrlCheckbox = document.getElementById("showUrlCheckbox");
 
       const posterBadge = document.getElementById("posterBadge");
       const posterSub = document.getElementById("posterSub");
@@ -320,6 +349,7 @@
         posterBadge.textContent = `🏓 ${club}`;
         posterSub.textContent = sub;
         posterUrlText.textContent = url;
+        posterUrlText.classList.toggle("hidden", !showUrlCheckbox.checked);
 
         qrContainer.innerHTML = "";
         new QRCode(qrContainer, {
@@ -335,6 +365,7 @@
       targetUrlInput.addEventListener("input", renderPoster);
       posterClubInput.addEventListener("input", renderPoster);
       posterSubInput.addEventListener("input", renderPoster);
+      showUrlCheckbox.addEventListener("change", renderPoster);
 
       document.getElementById("btnPrint").addEventListener("click", () => {
         window.print();
