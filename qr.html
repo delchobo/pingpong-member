@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>회원 등록 QR 코드 인쇄</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-light: #eff6ff;
+      --text-main: #111827;
+      --text-sub: #4b5563;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+      background: #f1f5f9;
+      color: var(--text-main);
+      padding: 28px 16px 60px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    /* 상단 관리자 설정 패널 (인쇄 시 자동 숨김) */
+    .control-panel {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 28px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .panel-desc {
+      font-size: 0.92rem;
+      color: var(--text-sub);
+      margin-bottom: 18px;
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 640px) {
+      .control-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .control-full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .control-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .control-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.96rem;
+    }
+
+    .control-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      height: 46px;
+      padding: 0 20px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+
+    /* A4 안내 포스터 영역 */
+    .poster {
+      background: #ffffff;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 52px 40px;
+      border-radius: 24px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      text-align: center;
+      border: 2px solid #e2e8f0;
+    }
+
+    .poster-badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 8px 18px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .poster-title {
+      font-size: 2.2rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+      margin-bottom: 14px;
+      word-keep: keep-all;
+    }
+
+    .poster-sub {
+      font-size: 1.15rem;
+      color: var(--text-sub);
+      margin-bottom: 34px;
+      line-height: 1.5;
+      word-keep: keep-all;
+    }
+
+    .qr-frame {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 26px;
+      background: #ffffff;
+      border: 4px solid var(--primary);
+      border-radius: 24px;
+      margin-bottom: 30px;
+    }
+
+    #qrcode {
+      width: 240px;
+      height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #qrcode img,
+    #qrcode canvas {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .steps-box {
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 20px 24px;
+      text-align: left;
+      margin-bottom: 24px;
+    }
+
+    .steps-box ol {
+      padding-left: 22px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #1e293b;
+      line-height: 1.8;
+    }
+
+    .poster-url {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      word-break: break-all;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm;
+      }
+
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .control-panel {
+        display: none !important;
+      }
+
+      .poster {
+        max-width: 100%;
+        box-shadow: none;
+        border: 3px solid #1e293b;
+        padding: 44px 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 설정 영역 (화면에서만 보이고 인쇄 시 숨겨짐) -->
+    <section class="control-panel">
+      <h1 class="panel-title">🖨️ 카운터 비치용 QR 안내문 만들기</h1>
+      <p class="panel-desc">
+        배포된 회원 등록 웹페이지 주소를 입력하면 아래 QR 코드가 실시간으로 바뀝니다. [A4 인쇄하기]를 누르면 이 설정창은 숨겨지고 아래 포스터만 깔끔하게 출력됩니다.
+      </p>
+
+      <div class="control-grid">
+        <div class="control-full">
+          <label class="control-label" for="targetUrl">회원 등록 페이지 주소 (URL)</label>
+          <input type="url" id="targetUrl" class="control-input" placeholder="https://예시주소.netlify.app" />
+        </div>
+        <div>
+          <label class="control-label" for="posterClubInput">탁구장 이름</label>
+          <input type="text" id="posterClubInput" class="control-input" placeholder="OO탁구장" />
+        </div>
+        <div>
+          <label class="control-label" for="posterSubInput">안내 문구</label>
+          <input type="text" id="posterSubInput" class="control-input" value="스마트폰 기본 카메라로 아래 QR 코드를 비춰주세요!" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="btnPrint" class="btn btn-primary">🖨️ A4 안내문 인쇄하기</button>
+        <button type="button" id="btnDownloadQr" class="btn btn-secondary">💾 QR 이미지 저장 (PNG)</button>
+      </div>
+    </section>
+
+    <!-- 인쇄될 포스터 영역 -->
+    <article class="poster">
+      <div class="poster-badge" id="posterBadge">🏓 OO탁구장</div>
+      <h2 class="poster-title" id="posterTitle">회원 명부 간편 등록</h2>
+      <p class="poster-sub" id="posterSub">스마트폰 기본 카메라로 아래 QR 코드를 비춰주세요!</p>
+
+      <div class="qr-frame">
+        <div id="qrcode"></div>
+      </div>
+
+      <div class="steps-box">
+        <ol>
+          <li>휴대폰 <strong>카메라 앱</strong>(또는 카카오톡 QR 스캔)을 실행해 주세요.</li>
+          <li>위 <strong>QR 코드</strong>를 비추고 화면에 뜨는 주소 알림을 눌러주세요.</li>
+          <li>이름, 연락처, 동 주소 등을 입력하고 <strong>[회원 등록하기]</strong>를 누르면 완료!</li>
+        </ol>
+      </div>
+
+      <p class="poster-url" id="posterUrlText"></p>
+    </article>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="./config.js"></script>
+  <script>
+    (function () {
+      const config = window.CLUB_CONFIG || {};
+      const defaultClub = config.clubName || "OO탁구장";
+
+      const targetUrlInput = document.getElementById("targetUrl");
+      const posterClubInput = document.getElementById("posterClubInput");
+      const posterSubInput = document.getElementById("posterSubInput");
+
+      const posterBadge = document.getElementById("posterBadge");
+      const posterSub = document.getElementById("posterSub");
+      const posterUrlText = document.getElementById("posterUrlText");
+      const qrContainer = document.getElementById("qrcode");
+
+      // 현재 열린 경로를 기준으로 index.html 기본 주소 자동 추론
+      const inferredUrl = new URL("./index.html", window.location.href).href.replace(/\/index\.html$/, "/");
+      targetUrlInput.value = inferredUrl.startsWith("file:") ? "https://여기에-배포된-주소를-입력하세요" : inferredUrl;
+      posterClubInput.value = defaultClub;
+
+      function renderPoster() {
+        const url = targetUrlInput.value.trim() || "https://example.com";
+        const club = posterClubInput.value.trim() || "OO탁구장";
+        const sub = posterSubInput.value.trim();
+
+        posterBadge.textContent = `🏓 ${club}`;
+        posterSub.textContent = sub;
+        posterUrlText.textContent = url;
+
+        qrContainer.innerHTML = "";
+        new QRCode(qrContainer, {
+          text: url,
+          width: 240,
+          height: 240,
+          colorDark: "#111827",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      }
+
+      targetUrlInput.addEventListener("input", renderPoster);
+      posterClubInput.addEventListener("input", renderPoster);
+      posterSubInput.addEventListener("input", renderPoster);
+
+      document.getElementById("btnPrint").addEventListener("click", () => {
+        window.print();
+      });
+
+      document.getElementById("btnDownloadQr").addEventListener("click", () => {
+        const canvas = qrContainer.querySelector("canvas");
+        const img = qrContainer.querySelector("img");
+        const dataUrl = canvas ? canvas.toDataURL("image/png") : (img ? img.src : "");
+        if (!dataUrl) {
+          alert("QR 코드 이미지를 찾을 수 없습니다.");
+          return;
+        }
+        const link = document.createElement("a");
+        link.href = dataUrl;
+        link.download = `${posterClubInput.value.trim() || "탁구장"}_회원등록_QR.png`;
+        link.click();
+      });
+
+      renderPoster();
+    })();
+  </script>
+</body>
+</html>

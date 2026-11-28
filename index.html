@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>회원 등록</title>
+  <link rel="stylesheet" as="style" crossorigin
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+  <div class="page-wrapper">
+    <!-- 데모/미연동 안내 배너 (scriptUrl 미설정 시에만 자동 표시) -->
+    <div id="demoBanner" class="demo-banner hidden" role="status">
+      <strong>미리보기 모드</strong>: 아직 구글 시트 URL이 연결되지 않았습니다. <code>config.js</code>에 URL을 입력하면 실제 시트에 저장됩니다.
+    </div>
+
+    <main class="card" id="formCard">
+      <header class="card-header">
+        <div class="badge-icon" aria-hidden="true">🏓</div>
+        <h1 id="clubTitle" class="club-title">OO탁구장 회원 등록</h1>
+        <p id="clubSubtitle" class="club-subtitle">회원 명부 등록을 위해 아래 정보를 입력해 주세요.</p>
+      </header>
+
+      <form id="memberForm" novalidate>
+        <!-- 1. 이름 -->
+        <div class="field-group">
+          <label for="name" class="field-label">
+            이름 <span class="required" aria-label="필수">*</span>
+          </label>
+          <input type="text" id="name" name="name" class="text-input" placeholder="홍길동" autocomplete="name" required />
+          <p class="field-error" id="nameError"></p>
+        </div>
+
+        <!-- 2. 성별 -->
+        <div class="field-group">
+          <span class="field-label" id="genderLabel">
+            성별 <span class="required" aria-label="필수">*</span>
+          </span>
+          <div class="segmented-group" role="radiogroup" aria-labelledby="genderLabel">
+            <label class="segment-option">
+              <input type="radio" name="gender" value="남성" />
+              <span>남성</span>
+            </label>
+            <label class="segment-option">
+              <input type="radio" name="gender" value="여성" />
+              <span>여성</span>
+            </label>
+          </div>
+          <p class="field-error" id="genderError"></p>
+        </div>
+
+        <!-- 3. 생년월일 -->
+        <div class="field-group">
+          <label for="birthDate" class="field-label">
+            생년월일 <span class="required" aria-label="필수">*</span>
+          </label>
+          <input type="tel" id="birthDate" name="birthDate" class="text-input" inputmode="numeric" maxlength="10"
+            placeholder="예: 1975-05-12 (숫자 8자리 입력)" autocomplete="bday" required />
+          <p class="field-hint">숫자 8자리(예: 19750512)만 입력하면 하이픈(-)이 자동 입력됩니다.</p>
+          <p class="field-error" id="birthDateError"></p>
+        </div>
+
+        <!-- 4. 전화번호 -->
+        <div class="field-group">
+          <label for="phone" class="field-label">
+            전화번호 <span class="required" aria-label="필수">*</span>
+          </label>
+          <input type="tel" id="phone" name="phone" class="text-input" inputmode="tel" maxlength="13"
+            placeholder="010-1234-5678" autocomplete="tel" required />
+          <p class="field-error" id="phoneError"></p>
+        </div>
+
+        <!-- 5. 주소 (시·군·구·동·읍·면까지만) -->
+        <div class="field-group">
+          <label for="address" class="field-label">
+            거주지 주소 <span class="required" aria-label="필수">*</span>
+          </label>
+          <div class="address-row">
+            <input type="text" id="address" name="address" class="text-input address-readonly"
+              placeholder="터치하여 동·읍·면 주소 검색" readonly required />
+            <button type="button" id="btnSearchAddress" class="btn-secondary">
+              주소 검색
+            </button>
+          </div>
+          <p class="field-hint">검색에서 주소를 선택하면 상세번지 없이 <strong>시·군·구·동(읍·면)</strong>까지만 자동 입력됩니다.</p>
+          <p class="field-error" id="addressError"></p>
+        </div>
+
+        <!-- 6. 탁구 부수 -->
+        <div class="field-group">
+          <label for="level" class="field-label">
+            탁구 부수 <span class="required" aria-label="필수">*</span>
+          </label>
+          <div class="segmented-group" id="levelTypeGroup" role="radiogroup" aria-label="부수 기준 선택">
+            <label class="segment-option">
+              <input type="radio" name="levelType" value="클럽" checked />
+              <span>클럽</span>
+            </label>
+            <label class="segment-option">
+              <input type="radio" name="levelType" value="오픈" />
+              <span>오픈</span>
+            </label>
+          </div>
+          <div class="select-wrapper level-select-wrapper">
+            <select id="level" name="level" class="select-input" required>
+              <option value="" disabled selected>부수를 선택해 주세요</option>
+            </select>
+          </div>
+          <p class="field-hint" id="levelHint">클럽 부수 기준: 입문/초급 또는 1~12부 중 선택해 주세요.</p>
+          <p class="field-error" id="levelError"></p>
+        </div>
+
+        <!-- 7. 비고 -->
+        <div class="field-group">
+          <label for="memo" class="field-label">
+            비고 <span class="optional">(선택)</span>
+          </label>
+          <textarea id="memo" name="memo" class="textarea-input" rows="3"
+            placeholder="예: 레슨 희망, 오전반 활동, 지인 추천 등"></textarea>
+        </div>
+
+        <!-- 8. 개인정보 수집·이용 동의 -->
+        <div class="privacy-box">
+          <label class="checkbox-label" for="privacyAgree">
+            <input type="checkbox" id="privacyAgree" name="privacyAgree" required />
+            <span class="checkbox-custom" aria-hidden="true"></span>
+            <span class="checkbox-text">
+              <strong>[필수]</strong> 개인정보 수집 및 이용에 동의합니다.
+            </span>
+          </label>
+          <button type="button" id="btnTogglePrivacy" class="privacy-toggle" aria-expanded="false">
+            내용 보기
+          </button>
+          <div id="privacyDetail" class="privacy-detail hidden">
+            <ul>
+              <li><strong>수집 목적</strong>: <span id="privacyPurpose"></span></li>
+              <li><strong>수집 항목</strong>: <span id="privacyItems"></span></li>
+              <li><strong>보유 기간</strong>: <span id="privacyRetention"></span></li>
+            </ul>
+            <p class="privacy-refuse">동의를 거부할 권리가 있으나, 미동의 시 회원 명부 등록이 제한됩니다.</p>
+          </div>
+          <p class="field-error" id="privacyError"></p>
+        </div>
+
+        <!-- 전송 오류 메시지 -->
+        <div id="submitAlert" class="submit-alert hidden" role="alert"></div>
+
+        <!-- 제출 버튼 -->
+        <button type="submit" id="btnSubmit" class="btn-submit">
+          <span id="btnSubmitText">회원 등록하기</span>
+          <span id="btnSpinner" class="spinner hidden" aria-hidden="true"></span>
+        </button>
+      </form>
+    </main>
+
+    <!-- 등록 완료 화면 -->
+    <section class="card success-card hidden" id="successCard" aria-live="polite">
+      <div class="success-icon" aria-hidden="true">✓</div>
+      <h2 class="success-title">회원 등록이 완료되었습니다!</h2>
+      <p class="success-desc">
+        <strong id="submittedName"></strong> 회원님, 소중한 정보를 입력해 주셔서 감사합니다.<br />
+        즐겁고 건강한 탁구 시간 되세요!
+      </p>
+      <div class="summary-box" id="submittedSummary"></div>
+      <button type="button" id="btnResetForm" class="btn-outline">
+        다른 회원(가족·지인) 추가 등록하기
+      </button>
+    </section>
+
+    <footer class="page-footer">
+      <span id="footerClubName">OO탁구장</span>
+    </footer>
+  </div>
+
+  <!-- 카카오 우편번호 검색 모달 (모바일 QR 브라우저 팝업 차단 방지용 레이어 방식) -->
+  <div id="postcodeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+    aria-labelledby="postcodeModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="postcodeModalTitle" class="modal-title">주소 검색 (동·읍·면 선택)</h2>
+        <button type="button" id="btnCloseModal" class="modal-close" aria-label="닫기">✕</button>
+      </div>
+      <p class="modal-guide">동·읍·면 이름이나 도로명을 검색해 선택하면 <strong>시·군·구·동(읍·면)</strong>까지만 입력됩니다.</p>
+      <div id="postcodeContainer" class="postcode-container"></div>
+    </div>
+  </div>
+
+  <!-- 카카오 우편번호 서비스 스크립트 (API 키 불필요, 무료 제공) -->
+  <script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+
+</html>
