@@ -461,21 +461,26 @@
   });
 
   // 모바일 키보드 Enter/완료 처리:
-  // - 이름, 전화번호: 키패드 닫기
-  // - 생년월일: 다음(전화번호)으로 이동
-  [nameInput, phoneInput].forEach((inputEl) => {
-    inputEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        inputEl.blur();
-      }
-    });
+  // - 이름 -> 생년월일, 생년월일 -> 전화번호 이동
+  // - 전화번호: 키패드 닫기
+  nameInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      birthDateInput.focus();
+    }
   });
 
   birthDateInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
       phoneInput.focus();
+    }
+  });
+
+  phoneInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      phoneInput.blur();
     }
   });
 
