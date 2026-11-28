@@ -102,6 +102,7 @@
           }
         } else {
           levelSubWrap.classList.remove("hidden");
+          clubLevelSelect.focus();
         }
       });
 
@@ -394,7 +395,10 @@
   clubLevelSelect.addEventListener("change", () => clearFieldError("level"));
   privacyAgreeInput.addEventListener("change", () => clearFieldError("privacy"));
   document.querySelectorAll('input[name="gender"]').forEach((radio) => {
-    radio.addEventListener("change", () => clearFieldError("gender"));
+    radio.addEventListener("change", () => {
+      clearFieldError("gender");
+      nameInput.focus();
+    });
   });
 
   // 모바일 키보드 Enter/완료 처리:
@@ -479,6 +483,9 @@
         }
 
         closePickerModal();
+        if (selectEl === clubLevelSelect) {
+          openLevelSelect.focus();
+        }
       });
 
       pickerList.appendChild(btn);
