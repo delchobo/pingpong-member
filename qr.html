@@ -330,16 +330,6 @@
           colorLight: "#ffffff",
           correctLevel: QRCode.CorrectLevel.H
         });
-
-        // html2canvas 캡처 시 숨겨진 canvas 대신 보이는 canvas로 유지
-        const qrCanvas = qrContainer.querySelector("canvas");
-        const qrImg = qrContainer.querySelector("img");
-        if (qrCanvas) {
-          qrCanvas.style.display = "block";
-        }
-        if (qrImg) {
-          qrImg.remove();
-        }
       }
 
       targetUrlInput.addEventListener("input", renderPoster);
@@ -365,22 +355,35 @@
             const posterCanvas = await window.html2canvas(posterCard, {
               scale: 2,
               backgroundColor: "#ffffff",
-              useCORS: true,
-              onclone: function (clonedDoc) {
-                const origCanvas = qrContainer.querySelector("canvas");
-                const clonedQr = clonedDoc.getElementById("qrcode");
-                if (origCanvas && clonedQr) {
-                  const clonedCanvas = clonedQr.querySelector("canvas");
-                  if (clonedCanvas) {
-                    clonedCanvas.style.display = "block";
-                    const ctx = clonedCanvas.getContext("2d");
-                    if (ctx) {
-                      ctx.drawImage(origCanvas, 0, 0);
-                    }
-                  }
-                }
-              }
+              useCORS: true
             });
+
+            // html2canvas가 숨겨진 QR canvas를 건너뛰는 경우를 방지하기 위해
+            // 완성된 포스터 캔버스의 #qrcode 위치에 원본 QR을 직접 합성
+            const origCanvas = qrContainer.querySelector("canvas");
+            const origImg = qrContainer.querySelector("img");
+            const qrSource = origCanvas || origImg;
+            if (qrSource) {
+              const cardRect = posterCard.getBoundingClientRect();
+              const qrRect = qrContainer.getBoundingClientRect();
+              const scaleX = posterCanvas.width / cardRect.width;
+              const scaleY = posterCanvas.height / cardRect.height;
+              const ctx = posterCanvas.getContext("2d");
+              if (ctx) {
+                ctx.save();
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(
+                  qrSource,
+                  (qrRect.left - cardRect.left) * scaleX,
+                  (qrRect.top - cardRect.top) * scaleY,
+                  qrRect.width * scaleX,
+                  qrRect.height * scaleY
+                );
+                ctx.restore();
+              }
+            }
+
             const link = document.createElement("a");
             link.href = posterCanvas.toDataURL("image/png");
             link.download = `${clubFilePrefix}_회원등록_QR안내문.png`;
