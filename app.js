@@ -36,7 +36,9 @@
   const lessonDayHint = document.getElementById("lessonDayHint");
   const lessonCoachHint = document.getElementById("lessonCoachHint");
   const activeTimeGroup = document.getElementById("activeTimeGroup");
+  const memoBadge = document.getElementById("memoBadge");
   const memoInput = document.getElementById("memo");
+  const memoHint = document.getElementById("memoHint");
   const privacyAgreeInput = document.getElementById("privacyAgree");
 
   const btnTogglePrivacy = document.getElementById("btnTogglePrivacy");
@@ -99,6 +101,13 @@
           levelSubWrap.classList.add("hidden");
           if (window.__clearLevelTypeSelection) {
             window.__clearLevelTypeSelection();
+          }
+          const newMemberRadio = document.querySelector('input[name="memberType"][value="신규"]');
+          if (newMemberRadio) {
+            newMemberRadio.checked = true;
+            clearFieldError("memberType");
+            newMemberReferralWrap.classList.remove("hidden");
+            referralSelect.focus();
           }
         } else {
           levelSubWrap.classList.remove("hidden");
@@ -362,26 +371,57 @@
   birthDateInput.addEventListener("input", (e) => {
     e.target.value = formatBirthDate(e.target.value);
     clearFieldError("birthDate");
+    updateMemoRequirement();
   });
 
-  // 3. 전화번호 뒷자리(010 제외 8자리) 자동 하이픈 포맷
-  function formatPhoneSuffix(value) {
-    let digits = value.replace(/\D/g, "");
-    if (digits.length > 8 && digits.startsWith("010")) {
-      digits = digits.slice(3);
+  // 3. 전화번호 자동 하이픈 포맷 (기본값 010- 프리필, 수정 가능)
+  function formatPhoneNumber(value) {
+    const digits = value.replace(/\D/g, "").slice(0, 11);
+    if (digits.startsWith("02")) {
+      if (digits.length <= 2) return digits;
+      if (digits.length <= 5) return `${digits.slice(0, 2)}-${digits.slice(2)}`;
+      if (digits.length <= 9) return `${digits.slice(0, 2)}-${digits.slice(2, 5)}-${digits.slice(5)}`;
+      return `${digits.slice(0, 2)}-${digits.slice(2, 6)}-${digits.slice(6, 10)}`;
     }
-    digits = digits.slice(0, 8);
-    if (digits.length <= 4) return digits;
-    return `${digits.slice(0, 4)}-${digits.slice(4, 8)}`;
+    if (digits.length < 3) return digits;
+    if (digits.length === 3) {
+      // 사용자가 010- 의 하이픈을 지우는 중이면 숫자 3자리만 남기고, 그 외엔 010- 유지
+      return value.endsWith("-") ? `${digits}-` : digits;
+    }
+    if (digits.length <= 7) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
+    if (digits.length <= 10) {
+      return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+    }
+    return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7, 11)}`;
   }
 
   phoneInput.addEventListener("input", (e) => {
-    e.target.value = formatPhoneSuffix(e.target.value);
+    e.target.value = formatPhoneNumber(e.target.value);
     clearFieldError("phone");
+  });
+
+  phoneInput.addEventListener("focus", () => {
+    if (!phoneInput.value.trim()) {
+      phoneInput.value = "010-";
+    }
+    setTimeout(() => {
+      const len = phoneInput.value.length;
+      if (phoneInput.setSelectionRange) {
+        phoneInput.setSelectionRange(len, len);
+      }
+    }, 0);
+  });
+
+  phoneInput.addEventListener("blur", () => {
+    const val = phoneInput.value.trim();
+    if (val === "010-" || val === "010") {
+      phoneInput.value = "";
+    }
   });
 
   // 입력 시 에러 표시 해제
   nameInput.addEventListener("input", () => clearFieldError("name"));
+  memoInput.addEventListener("input", () => clearFieldError("memo"));
   sidoSelect.addEventListener("change", () => clearFieldError("address"));
   sigunguSelect.addEventListener("change", () => clearFieldError("address"));
   dongSelect.addEventListener("change", () => clearFieldError("address"));
@@ -644,7 +684,8 @@
       name: nameInput,
       birthDate: birthDateInput,
       phone: phoneInput,
-      referral: referralSelect
+      referral: referralSelect,
+      memo: memoInput
     };
     if (inputMap[fieldKey]) {
       inputMap[fieldKey].classList.add("input-invalid");
@@ -672,7 +713,8 @@
       name: nameInput,
       birthDate: birthDateInput,
       phone: phoneInput,
-      referral: referralSelect
+      referral: referralSelect,
+      memo: memoInput
     };
     if (inputMap[fieldKey]) {
       inputMap[fieldKey].classList.remove("input-invalid");
@@ -705,6 +747,39 @@
     return entered <= today;
   }
 
+  function isUnder14ByBirthDate(dateStr) {
+    if (!validateBirthDate(dateStr)) return false;
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const today = new Date();
+    let age = today.getFullYear() - y;
+    const monthDiff = today.getMonth() + 1 - m;
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < d)) {
+      age--;
+    }
+    return age < 14;
+  }
+
+  function updateMemoRequirement() {
+    const under14 = isUnder14ByBirthDate(birthDateInput.value.trim());
+    if (under14) {
+      memoBadge.className = "required";
+      memoBadge.textContent = "*";
+      memoInput.required = true;
+      memoInput.placeholder = "보호자 연락처 입력 (예: 부/모 010-1234-5678)";
+      memoHint.textContent = "※ 만 14세 미만 회원은 보호자 연락처를 필수로 입력해 주세요.";
+      memoHint.classList.remove("hidden");
+    } else {
+      memoBadge.className = "optional";
+      memoBadge.textContent = "(선택)";
+      memoInput.required = false;
+      memoInput.placeholder = config.memoPlaceholder || "예: 가족 동반 등록, 건의사항 등 자유롭게 적어주세요";
+      memoHint.textContent = "";
+      memoHint.classList.add("hidden");
+      clearFieldError("memo");
+    }
+    return under14;
+  }
+
   function validatePhone(phoneStr) {
     const digits = phoneStr.replace(/\D/g, "");
     return /^01[016789]\d{7,8}$/.test(digits) || /^0\d{8,9}$/.test(digits);
@@ -716,8 +791,7 @@
     const name = nameInput.value.trim();
     const genderRadio = document.querySelector('input[name="gender"]:checked');
     const birthDate = birthDateInput.value.trim();
-    const rawPhone = phoneInput.value.trim();
-    const phone = rawPhone ? `010-${rawPhone}` : "";
+    const phone = phoneInput.value.trim();
     const sido = sidoSelect.value;
     const sigungu = sigunguSelect.value;
     const dong = dongSelect.value;
@@ -761,7 +835,7 @@
     }
 
     if (!validatePhone(phone)) {
-      setFieldError("phone", "전화번호 뒷자리 숫자 8자리(예: 12345678)를 정확히 입력해 주세요.");
+      setFieldError("phone", "올바른 전화번호(예: 010-1234-5678)를 입력해 주세요.");
       firstInvalidEl = firstInvalidEl || phoneInput;
     }
 
@@ -789,6 +863,11 @@
     if (lessonWanted && !lessonExp) {
       setFieldError("lesson", "레슨 받은 경험 유무(있음 / 없음)를 선택해 주세요.");
       firstInvalidEl = firstInvalidEl || document.querySelector('input[name="lessonExp"]');
+    }
+
+    if (isUnder14ByBirthDate(birthDate) && !memoInput.value.trim()) {
+      setFieldError("memo", "만 14세 미만 회원은 보호자 연락처를 입력해 주세요.");
+      firstInvalidEl = firstInvalidEl || memoInput;
     }
 
     if (!privacyAgree) {
@@ -974,6 +1053,7 @@
     if (window.__resetLessonUI) {
       window.__resetLessonUI();
     }
+    updateMemoRequirement();
     submitAlert.classList.add("hidden");
     successCard.classList.add("hidden");
     formCard.classList.remove("hidden");
