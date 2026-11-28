@@ -612,7 +612,7 @@
     });
 
     const defaultSido = config.defaultSido !== undefined ? config.defaultSido : "경기도";
-    const defaultSigungu = config.defaultSigungu !== undefined ? config.defaultSigungu : "용인시기흥구";
+    const defaultSigungu = config.defaultSigungu !== undefined ? config.defaultSigungu : "용인시 기흥구";
 
     if (defaultSido && regionsData[defaultSido]) {
       sidoSelect.value = defaultSido;

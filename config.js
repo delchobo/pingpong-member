@@ -54,7 +54,7 @@ window.CLUB_CONFIG = {
 
   // 9. 기본 선택 주소 (다른 지역 회원은 시/도, 시/군/구를 바꿔서 선택 가능)
   defaultSido: "경기도",
-  defaultSigungu: "용인시기흥구",
+  defaultSigungu: "용인시 기흥구",
 
   // 10. 비고란 안내 문구
   memoPlaceholder: "예: 가족(홍길동) 동반 등록, 건의사항 등 자유롭게 적어주세요",
