@@ -5,7 +5,7 @@
  */
 window.CLUB_CONFIG = {
   // 1. 탁구장 이름 (상단 제목 및 QR 포스터에 표시됩니다)
-  clubName: "나유탁구클럽",
+  clubName: "탁구클럽",
 
   // 2. 상단 환영 안내 문구
   subtitle: "회원 명부 등록을 위해 아래 정보를 입력해 주세요.",
@@ -50,7 +50,7 @@ window.CLUB_CONFIG = {
   defaultSigungu: "용인시 기흥구",
 
   // 10. 비고란 안내 문구
-  memoPlaceholder: "예: 가족(홍길동) 동반 등록, 건의사항 등 자유롭게 적어주세요",
+  memoPlaceholder: "예: 선수출신 및 타지역 부수(수원, 7부), 가족(홍길동) 동반 등록, 건의사항 등 자유롭게 적어주세요.",
 
   // 11. 개인정보 수집·이용 안내 문구
   privacyNotice: {

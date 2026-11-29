@@ -779,7 +779,7 @@
       memoBadge.className = "optional";
       memoBadge.textContent = "(선택)";
       memoInput.required = false;
-      memoInput.placeholder = config.memoPlaceholder || "예: 가족 동반 등록, 건의사항 등 자유롭게 적어주세요";
+      memoInput.placeholder = config.memoPlaceholder || "예: 선수출신 및 타지역 부수(수원, 7부), 가족(홍길동) 동반 등록, 건의사항 등 자유롭게 적어주세요.";
       memoHint.textContent = "";
       memoHint.classList.add("hidden");
       clearFieldError("memo");
