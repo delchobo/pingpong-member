@@ -204,12 +204,25 @@
     }
 
     .steps-box ol {
-      padding-left: 22px;
+      list-style: none;
+      padding-left: 0;
       font-size: 1rem;
       font-weight: 600;
       color: #1e293b;
       line-height: 1.8;
       letter-spacing: -0.02em;
+    }
+
+    .steps-box li {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .step-num {
+      font-weight: 800;
+      color: var(--primary);
+      flex-shrink: 0;
     }
 
     .poster-url {
@@ -314,9 +327,9 @@
 
       <div class="steps-box">
         <ol>
-          <li>휴대폰 <strong>카메라 앱</strong>(또는 카카오톡 QR 스캔)을 실행해 주세요.</li>
-          <li>위 <strong>QR 코드</strong>를 비추고 화면에 뜨는 주소 알림을 눌러주세요.</li>
-          <li>회원 정보를 입력하고 <strong>[회원 등록하기]</strong>를 누르면 완료!</li>
+          <li><span class="step-num">1.</span><span>휴대폰 <strong>카메라 앱</strong>(또는 카카오톡 QR 스캔)을 실행해 주세요.</span></li>
+          <li><span class="step-num">2.</span><span>위 <strong>QR 코드</strong>를 비추고 화면에 뜨는 주소 알림을 눌러주세요.</span></li>
+          <li><span class="step-num">3.</span><span>회원 정보를 입력하고 <strong>[회원 등록하기]</strong>를 누르면 완료!</span></li>
         </ol>
       </div>
 
